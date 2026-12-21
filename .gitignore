@@ -65,3 +65,7 @@ submission/
 docs/
 
 
+
+# A.T.L.A.S. data pipeline (raw sources are fetched at build time, never vendored)
+/data/raw/
+/data/processed/
