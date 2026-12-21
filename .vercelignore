@@ -1,0 +1,21 @@
+# Vercel hosts the STATIC FRONTEND ONLY.
+#
+# The Python engine cannot run as a Vercel function: its dependency set
+# installs to roughly 1.1 GB (torch ~520 MB, catboost ~345 MB) and Vercel
+# reported a 6,224 MB bundle against a 500 MB maximum when it auto-detected
+# api/index.py. The API runs as a container instead — see Dockerfile and
+# HARNESS.md section 7.
+api/
+backend/
+data/
+requirements.txt
+requirements-slim.txt
+render.yaml
+Dockerfile
+.dockerignore
+validate_integration.py
+run_dev.ps1
+submission/
+.playwright-mcp/
+**/__pycache__/
+*.pyc
