@@ -1,20 +1,9 @@
----
-title: A.T.L.A.S. Property Valuation Engine
-emoji: 🏙️
-colorFrom: gray
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Eight agents price a property. The spread is the range.
----
-
 # A.T.L.A.S. — Automated Transaction & Land Appraisal System
 ### Institutional Automated Valuation Model (AVM) & Mortgage Underwriting Risk Engine
 **Developed for the E-Cell IIT Bombay — Housing Finance Challenge 2026**
 
 [![E-Cell IIT Bombay](https://img.shields.io/badge/Competition-E--Cell%20IIT%20Bombay%20Housing%20Finance-orange?style=for-the-badge&logo=iit&logoColor=white)](https://ecell.in)
-[![Live Demo](https://img.shields.io/badge/Live%20Deployment-Hugging%20Face%20Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/Atharvchaskar008/ATLAS)
+[![Run with Docker](https://img.shields.io/badge/Run-Docker%20%7C%20one%20command-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#-running-atlas)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 19](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -28,19 +17,32 @@ short_description: Eight agents price a property. The spread is the range.
 
 ---
 
-## 🌐 Live Production Deployment
+## 🌐 Running A.T.L.A.S.
 
-* **Web Application:** [https://huggingface.co/spaces/Atharvchaskar008/ATLAS](https://huggingface.co/spaces/Atharvchaskar008/ATLAS)
-* **Platform:** Hugging Face Spaces — Docker SDK, 2 vCPU / 16 GB
-* **Why a container, not serverless:** the dependency set installs to roughly
-  1.1 GB (torch ~520 MB, catboost ~345 MB) and the loaded ensemble plus the
-  comparable index need 1.2–1.8 GB resident. That exceeds Vercel's 250 MB
-  function cap by an order of magnitude, so the engine is shipped as the
-  container defined in [`Dockerfile`](Dockerfile). An earlier Vercel
-  deployment served the frontend only.
-* **Warm latency:** 150–250 ms. The model artifact is loaded at startup
-  (`ATLAS_WARM_ON_START=1`) rather than on the first request, which would
-  otherwise pay ~15 s of artifact loading.
+The engine ships as a container, and that is the only supported way to run it:
+
+```bash
+docker build -t atlas .
+docker run -p 7860:7860 atlas
+# then open http://localhost:7860
+```
+
+**Why a container and not serverless.** The dependency set installs to roughly
+1.1 GB — torch is ~520 MB and catboost ~345 MB — and the loaded ensemble plus
+the comparable index need 1.2–1.8 GB resident. That exceeds Vercel's 250 MB
+function cap by an order of magnitude. A slim profile without torch and
+catboost exists ([`requirements-slim.txt`](requirements-slim.txt)) but it
+requires retraining LightGBM-only, which is a real accuracy cost rather than a
+free saving, so the accuracy figures below do not apply to it.
+
+**Cold start:** the model artifact loads at startup (`ATLAS_WARM_ON_START=1`)
+rather than on the first request, which would otherwise pay ~15 s. Warm
+latency is 150–250 ms.
+
+**Hosting:** [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) are
+configured for any container host with ≥2 GB of memory. No public instance is
+running at the time of submission — the demo video shows the system end to end,
+and the command above reproduces it locally.
 
 ---
 
@@ -54,7 +56,7 @@ In the Indian Housing Finance sector, mortgage lending decisions are severely hi
 4. **Unstructured Loan Applications:** Borrowers describe collateral using natural language expressions (e.g., *"1rk flat in the mazgaon hattibaugh area near mtnl building 300 sq ft with parking on 2nd floor"*), requiring automated parsing into bankable property typologies.
 
 ### The A.T.L.A.S. Solution
-**A.T.L.A.S.** (*Automated Transaction & Land Appraisal System*) is an Automated Valuation Model (AVM) for Indian residential property. It is built on **41,841 real property listings** covering **59 cities across 21 states**, assembled from open datasets whose publisher, licence and limitations are each recorded in a machine-readable source manifest and served live at `/api/evidence/provenance`.
+**A.T.L.A.S.** (*Automated Transaction & Land Appraisal System*) is an Automated Valuation Model (AVM) for Indian residential property. It is built on **39,739 real property listings** covering **60 cities across 21 states**, assembled from open datasets whose publisher, licence and limitations are each recorded in a machine-readable source manifest and served live at `/api/evidence/provenance`.
 
 > **What this engine is, stated plainly.** It is trained on public listing **asking prices**, not registered sale deeds. Asking prices sit above achieved transaction values. Every estimate is therefore an indicative asking-price valuation carrying a calibrated uncertainty interval and a confidence tier, and it is **not** a statutory valuation or a lending decision input. Earlier versions of this README claimed the engine trained on "5,845 registered sale deeds"; that was inaccurate — the data at the time was synthetically generated — and the claim has been removed along with the generator that produced it. The accuracy figures below are measured on held-out localities and are reproducible from this repository.
 
@@ -88,7 +90,7 @@ flowchart TD
     end
 
     subgraph S2 ["2. GATEWAY & ENTITY EXTRACTION"]
-        G1["<b>Serverless Gateway</b><br/>FastAPI ASGI (api/index.py)"]:::api
+        G1["<b>API Gateway</b><br/>FastAPI ASGI (atlas/serve/app.py)"]:::api
         N1["<b>NLP Typology Classifier</b><br/>Gemini 1.5 Flash + Deterministic Fallback"]:::nlp
         N2["<b>Spec Resolver</b><br/>Carpet sq.ft, Floor, Age, 1RK / BHK"]:::nlp
     end
@@ -96,7 +98,7 @@ flowchart TD
     subgraph S3 ["3. DETERMINISTIC VALUATION ENGINE"]
         D1["<b>Spatial cKDTree Index</b><br/>43 Maharashtra Reference Hubs"]:::core
         D2["<b>Continuous IDW (p=2.0)</b><br/>Inverse-Distance Interpolator"]:::core
-        D3["<b>Stacked Hedonic Ensemble</b><br/>LightGBM + CatBoost + Entity-Embedding Net<br/>41,841 real listings"]:::core
+        D3["<b>Stacked Hedonic Ensemble</b><br/>LightGBM + CatBoost + Entity-Embedding Net<br/>39,739 real listings"]:::core
         D4["<b>Pairwise Comps Matcher</b><br/>85% Confidence Parity Interval"]:::core
     end
 
@@ -138,8 +140,8 @@ flowchart TD
 | Architecture Tier | Primary Technologies | Core Responsibilities & Logic | Housing Finance Impact |
 |---|---|---|---|
 | **1. Client Presentation** | React 19, TypeScript, Tailwind CSS, Lucide, React Bits 3D | Captures unstructured property notes; provides instant copy & print appraisal memo; dual currency view. | Enables credit officers and retail borrowers to get instant valuations in plain language without manual form friction. |
-| **2. API & NLP Gateway** | FastAPI, Vercel Serverless, Pydantic V2, Google Gemini | Parses natural language strings into structured schemas; preserves granular Indian typologies (e.g. 1RK vs 1BHK). | Eliminates underwriting misclassification of micro-apartments; validates payload types and security headers. |
-| **3. Spatial & ML Core** | LightGBM, CatBoost, PyTorch, SHAP, Scipy `cKDTree` | Stacked ensemble over log price-per-sqft; hierarchical empirical-Bayes locality encoding; inverse-distance spatial price field; conformalised quantile intervals. Trained on 41,841 real listings across 59 cities, validated on held-out localities. | Replaces 3–7 day manual inspection with a sub-second valuation that states its own confidence and shows its working. |
+| **2. API & NLP Gateway** | FastAPI, Uvicorn, Pydantic V2, Google Gemini | Parses natural language strings into structured schemas; preserves granular Indian typologies (e.g. 1RK vs 1BHK). | Eliminates underwriting misclassification of micro-apartments; validates payload types and security headers. |
+| **3. Spatial & ML Core** | LightGBM, CatBoost, PyTorch, SHAP, Scipy `cKDTree` | Stacked ensemble over log price-per-sqft; hierarchical empirical-Bayes locality encoding; inverse-distance spatial price field; conformalised quantile intervals. Trained on 39,739 real listings across 60 cities, validated on held-out localities. | Replaces 3–7 day manual inspection with a sub-second valuation that states its own confidence and shows its working. |
 | **4. Statutory Safeguards** | IGR Maharashtra ASR 2024–2026 Registry, Stamp Act | Enforces statutory circle rate floor ($V_{\text{ASR}} = \text{Area} \times \text{ASR}$); calculates exact district stamp duty (6%–7%). | Protects banks from collateral liquidation below the legal benchmark and prevents Section 56(2)(x) tax penalties. |
 | **5. Locality Intelligence** | OpenStreetMap Overpass API, Google Gemini 1.5 Flash | Radial 3km infrastructure scan (metros, highways, schools, IT parks); qualitative economic appraisal verdict. | Provides Loan-to-Value (LTV) risk scoring, demographic demand profiling, and gross rental yield benchmarking. |
 
@@ -199,7 +201,7 @@ $$\text{Range}_{\text{fair}} = \left[ P_{\text{fair}} \times (1 - z \cdot \sigma
 ```
 ATLAS/
 ├── api/
-│   └── index.py                     # Vercel Serverless ASGI entrypoint
+│   └── index.py                     # Legacy serverless entrypoint — not the served app
 ├── backend/
 │   ├── app/
 │   │   ├── main.py                  # FastAPI application & REST endpoints
@@ -226,7 +228,7 @@ ATLAS/
 │   └── vite.config.ts               # Vite bundler configuration & proxy routes
 ├── Dockerfile                       # Container image — the deployed artifact
 ├── vercel.json                      # Legacy: static frontend only, no Python runtime
-├── requirements.txt                 # Root Python requirements for Vercel builds
+├── requirements.txt                 # Python requirements for the container build
 ├── package.json                     # Root npm script wrapper
 └── README.md                        # Technical documentation & competition dossier
 ```
@@ -328,9 +330,9 @@ npm run dev
 | Judging Dimension | A.T.L.A.S. Implementation |
 |---|---|
 | **Financial Innovation** | Bridges the critical gap between inflated portal asking prices and lagging government circle rates using non-linear hedonic regression. |
-| **Technical Rigor** | 41,841 real listings with full provenance; validation grouped by locality so no locality is seen in both training and test; conformal prediction with a finite-sample coverage guarantee; accuracy graded against IAAO ratio-study standards; exact TreeSHAP explanations. Every claim is served from the artifact the training run wrote, at `/api/evidence/model-card`. |
+| **Technical Rigor** | 39,739 real listings with full provenance; validation grouped by locality so no locality is seen in both training and test; conformal prediction with a finite-sample coverage guarantee; accuracy graded against IAAO ratio-study standards; exact TreeSHAP explanations. Every claim is served from the artifact the training run wrote, at `/api/evidence/model-card`. |
 | **User Experience (Fintech UI/UX)** | Ultra-clean high-contrast dark aesthetic, 3D tilted interaction cards with crisp white borders, dynamic count-up metrics, and ASCII architectural blueprint telemetry. |
-| **Production Readiness** | Fully deployed and operating live on Vercel with zero-latency cold-start optimization. |
+| **Production Readiness** | Containerised and health-checked, with the model artifact warmed at startup and the container failing its health check if the artifact never loads. 29/29 tests pass. No public instance is hosted at submission — the engine needs ≥2 GB of memory, which no free tier provides. |
 | **Regulatory Grounding** | Full alignment with Maharashtra Stamp Act, UDCPR guidelines, and Income Tax Act Section 56(2)(x) Ready Reckoner benchmark requirements. |
 
 ---
