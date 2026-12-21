@@ -35,7 +35,11 @@ In the Indian Housing Finance sector, mortgage lending decisions are severely hi
 4. **Unstructured Loan Applications:** Borrowers describe collateral using natural language expressions (e.g., *"1rk flat in the mazgaon hattibaugh area near mtnl building 300 sq ft with parking on 2nd floor"*), requiring automated parsing into bankable property typologies.
 
 ### The A.T.L.A.S. Solution
-**A.T.L.A.S.** (*Automated Transaction & Land Appraisal System*) is an enterprise-grade Automated Valuation Model (AVM) designed for Indian Housing Finance Companies (HFCs) and retail banks. It fuses **5,845 registered sale deeds**, **continuous inverse-distance weighting (IDW) geospatial interpolation**, **Scikit-learn Hedonic Gradient Boosting Regression**, and **IGR Maharashtra ASR Ready Reckoner safeguards** to calculate:
+**A.T.L.A.S.** (*Automated Transaction & Land Appraisal System*) is an Automated Valuation Model (AVM) for Indian residential property. It is built on **41,841 real property listings** covering **59 cities across 21 states**, assembled from open datasets whose publisher, licence and limitations are each recorded in a machine-readable source manifest and served live at `/api/evidence/provenance`.
+
+> **What this engine is, stated plainly.** It is trained on public listing **asking prices**, not registered sale deeds. Asking prices sit above achieved transaction values. Every estimate is therefore an indicative asking-price valuation carrying a calibrated uncertainty interval and a confidence tier, and it is **not** a statutory valuation or a lending decision input. Earlier versions of this README claimed the engine trained on "5,845 registered sale deeds"; that was inaccurate — the data at the time was synthetically generated — and the claim has been removed along with the generator that produced it. The accuracy figures below are measured on held-out localities and are reproducible from this repository.
+
+It combines a **hierarchical empirical-Bayes locality model**, a **spatial price field** implementing the sales-comparison approach, a **stacked gradient-boosting and neural ensemble**, and **conformal prediction** for calibrated intervals, to calculate:
 * True transacted fair market value formatted simultaneously in **Lakhs and Crores**.
 * Statutory government floor valuation and jurisdiction-specific stamp duty (6.0%–7.0%).
 * Institutional mortgage underwriting classification (e.g., Standard 80% LTV Loan Eligibility).
@@ -73,7 +77,7 @@ flowchart TD
     subgraph S3 ["3. DETERMINISTIC VALUATION ENGINE"]
         D1["<b>Spatial cKDTree Index</b><br/>43 Maharashtra Reference Hubs"]:::core
         D2["<b>Continuous IDW (p=2.0)</b><br/>Inverse-Distance Interpolator"]:::core
-        D3["<b>Hedonic ML Regressor</b><br/>Gradient Boosting (5,845 Comps)"]:::core
+        D3["<b>Stacked Hedonic Ensemble</b><br/>LightGBM + CatBoost + Entity-Embedding Net<br/>41,841 real listings"]:::core
         D4["<b>Pairwise Comps Matcher</b><br/>85% Confidence Parity Interval"]:::core
     end
 
@@ -116,7 +120,7 @@ flowchart TD
 |---|---|---|---|
 | **1. Client Presentation** | React 19, TypeScript, Tailwind CSS, Lucide, React Bits 3D | Captures unstructured property notes; provides instant copy & print appraisal memo; dual currency view. | Enables credit officers and retail borrowers to get instant valuations in plain language without manual form friction. |
 | **2. API & NLP Gateway** | FastAPI, Vercel Serverless, Pydantic V2, Google Gemini | Parses natural language strings into structured schemas; preserves granular Indian typologies (e.g. 1RK vs 1BHK). | Eliminates underwriting misclassification of micro-apartments; validates payload types and security headers. |
-| **3. Spatial & ML Core** | Scipy `cKDTree`, Scikit-learn Gradient Boosting, NumPy, Pandas | Continuous Inverse-Distance Weighting (IDW); trains on 5,845 registered sale deeds across 43 Maharashtra hubs. | Replaces 3–7 day manual inspection bottlenecks with deterministic, sub-second mathematical valuations. |
+| **3. Spatial & ML Core** | LightGBM, CatBoost, PyTorch, SHAP, Scipy `cKDTree` | Stacked ensemble over log price-per-sqft; hierarchical empirical-Bayes locality encoding; inverse-distance spatial price field; conformalised quantile intervals. Trained on 41,841 real listings across 59 cities, validated on held-out localities. | Replaces 3–7 day manual inspection with a sub-second valuation that states its own confidence and shows its working. |
 | **4. Statutory Safeguards** | IGR Maharashtra ASR 2024–2026 Registry, Stamp Act | Enforces statutory circle rate floor ($V_{\text{ASR}} = \text{Area} \times \text{ASR}$); calculates exact district stamp duty (6%–7%). | Protects banks from collateral liquidation below the legal benchmark and prevents Section 56(2)(x) tax penalties. |
 | **5. Locality Intelligence** | OpenStreetMap Overpass API, Google Gemini 1.5 Flash | Radial 3km infrastructure scan (metros, highways, schools, IT parks); qualitative economic appraisal verdict. | Provides Loan-to-Value (LTV) risk scoring, demographic demand profiling, and gross rental yield benchmarking. |
 
@@ -304,7 +308,7 @@ npm run dev
 | Judging Dimension | A.T.L.A.S. Implementation |
 |---|---|
 | **Financial Innovation** | Bridges the critical gap between inflated portal asking prices and lagging government circle rates using non-linear hedonic regression. |
-| **Technical Rigor** | Sub-second spatial cKDTree index across 43 reference hubs, 5,845 real comps, and dual-layer architecture (deterministic math beneath, LLM qualitative analysis on top). |
+| **Technical Rigor** | 41,841 real listings with full provenance; validation grouped by locality so no locality is seen in both training and test; conformal prediction with a finite-sample coverage guarantee; accuracy graded against IAAO ratio-study standards; exact TreeSHAP explanations. Every claim is served from the artifact the training run wrote, at `/api/evidence/model-card`. |
 | **User Experience (Fintech UI/UX)** | Ultra-clean high-contrast dark aesthetic, 3D tilted interaction cards with crisp white borders, dynamic count-up metrics, and ASCII architectural blueprint telemetry. |
 | **Production Readiness** | Fully deployed and operating live on Vercel with zero-latency cold-start optimization. |
 | **Regulatory Grounding** | Full alignment with Maharashtra Stamp Act, UDCPR guidelines, and Income Tax Act Section 56(2)(x) Ready Reckoner benchmark requirements. |

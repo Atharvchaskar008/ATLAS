@@ -39,6 +39,7 @@ import pandas as pd
 
 from ..data.schema import PropertyClass
 from .locality_encoder import HierarchicalTargetEncoder
+from .spatial_price import SpatialPriceField
 
 # --------------------------------------------------------------------------
 # Column groups
@@ -167,9 +168,12 @@ class FeaturePipeline:
     many weak binary splits, which is exactly the wrong shape for a tree.
     """
 
-    def __init__(self, *, use_geo: bool = True) -> None:
+    def __init__(self, *, use_geo: bool = True,
+                 use_spatial_price: bool = True) -> None:
         self.use_geo = use_geo
+        self.use_spatial_price = use_spatial_price
         self.encoder = HierarchicalTargetEncoder()
+        self.spatial = SpatialPriceField()
         self.spec = FeatureSpec()
         self.fitted_ = False
 
@@ -189,7 +193,8 @@ class FeaturePipeline:
         )
 
     def _assemble(
-        self, df: pd.DataFrame, geo_enc: pd.DataFrame
+        self, df: pd.DataFrame, geo_enc: pd.DataFrame,
+        spatial: pd.DataFrame | None = None,
     ) -> pd.DataFrame:
         parts: list[pd.DataFrame] = []
 
@@ -217,6 +222,8 @@ class FeaturePipeline:
 
         parts.append(_derive(df))
         parts.append(geo_enc)
+        if spatial is not None:
+            parts.append(spatial)
 
         if self.use_geo:
             gcols = _geo_columns(df)
@@ -244,7 +251,17 @@ class FeaturePipeline:
         geo_enc = self.encoder.fit_transform_oof(
             df, y, n_splits=n_splits, groups=oof_groups
         )
-        X = self._assemble(df, geo_enc)
+        spatial = None
+        if self.use_spatial_price:
+            groups = (
+                oof_groups if oof_groups is not None
+                else (df["city"].astype(str) + "|"
+                      + df["locality_norm"].astype(str)).to_numpy()
+            )
+            spatial = self.spatial.fit_transform_oof(
+                df, y, groups=groups, n_splits=n_splits
+            )
+        X = self._assemble(df, geo_enc, spatial)
 
         cat_cols = [c for c in CATEGORICAL_BASE if c in X.columns]
         levels: dict[str, list[str]] = {}
@@ -270,6 +287,12 @@ class FeaturePipeline:
                     "native pandas category dtype; LightGBM and CatBoost split "
                     "on these directly rather than via one-hot"
                 ),
+                "spatial_price_field": (
+                    "inverse-distance weighted neighbour price level, fitted "
+                    "out of fold and never using a row's own locality; gives "
+                    "the model a local signal when the locality itself is "
+                    "unseen"
+                ),
                 "missing_values": (
                     "left as NaN. Gradient-boosted trees learn a default "
                     "direction per split, which is strictly more informative "
@@ -285,7 +308,11 @@ class FeaturePipeline:
             raise RuntimeError("pipeline not fitted")
 
         geo_enc = self.encoder.transform(df)
-        X = self._assemble(df, geo_enc)
+        spatial = (
+            self.spatial.transform(df, exclude_self_locality=False)
+            if self.use_spatial_price and self.spatial.fitted_ else None
+        )
+        X = self._assemble(df, geo_enc, spatial)
 
         for c, cats in self.spec.category_levels.items():
             if c not in X.columns:

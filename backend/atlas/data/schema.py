@@ -260,3 +260,33 @@ def normalise_locality(raw: str | None) -> str:
         if s.endswith(suffix) and len(s) > len(suffix) + 3:
             s = s[: -len(suffix)].strip()
     return s
+
+
+def as_key(series: "pd.Series", fill: str = "unknown") -> "pd.Series":
+    """
+    Coerce a column to a safe string key.
+
+    pandas 3.0 changed `Series.astype(str)`: it now PRESERVES NaN instead of
+    rendering it as the string "nan". Any key built by concatenating
+    `.astype(str)` columns therefore becomes NaN whenever one part is missing,
+    which silently produces null group labels and makes GroupKFold raise
+    "Input contains NaN" a long way from the cause.
+
+    Every grouping key in this codebase goes through here so that behaviour is
+    handled in exactly one place.
+    """
+    import pandas as pd
+    return (
+        series.astype("string")
+        .fillna(fill)
+        .replace("", fill)
+        .astype(str)
+    )
+
+
+def join_keys(df: "pd.DataFrame", *columns: str, sep: str = "|") -> "pd.Series":
+    """Build a composite string key from several columns, NaN-safe."""
+    out = as_key(df[columns[0]])
+    for c in columns[1:]:
+        out = out + sep + as_key(df[c])
+    return out

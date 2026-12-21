@@ -53,6 +53,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold, KFold
 
+from ..data.schema import as_key
+
 
 @dataclass
 class HierarchyLevel:
@@ -162,7 +164,7 @@ class HierarchicalTargetEncoder:
             if missing:
                 raise KeyError(f"hierarchy level '{name}' needs columns {missing}")
 
-            key_frame = df[list(keys)].astype(str)
+            key_frame = df[list(keys)].apply(as_key)
             group_ids = key_frame.agg("\x1f".join, axis=1).to_numpy()
 
             k, s_w, s_b = self._estimate_k(y, group_ids)
@@ -207,9 +209,9 @@ class HierarchicalTargetEncoder:
     @staticmethod
     def _join_key(df: pd.DataFrame, keys: tuple[str, ...]) -> pd.Series:
         """Build the group key as a single string column, vectorised."""
-        out = df[keys[0]].astype(str)
+        out = as_key(df[keys[0]])
         for k in keys[1:]:
-            out = out + "\x1f" + df[k].astype(str)
+            out = out + "\x1f" + as_key(df[k])
         return out
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:

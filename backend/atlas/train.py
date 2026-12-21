@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from .data.ingest import load_corpus, PROCESSED_DIR
-from .data.schema import GeoPrecision, PropertyClass
+from .data.schema import GeoPrecision, PropertyClass, join_keys
 from .data.sources import manifest_summary, verify_manifest
 from .features.build import FeaturePipeline
 from .models.avm import QUANTILES, ATLASValuationModel
@@ -125,13 +125,11 @@ def baseline_predictions(
     global_med = float(y_tr.median())
 
     city_med = y_tr.groupby(train["city"].astype(str).to_numpy()).median()
-    loc_key_tr = (train["city"].astype(str) + "|"
-                  + train["locality_norm"].astype(str))
+    loc_key_tr = join_keys(train, "city", "locality_norm")
     loc_med = y_tr.groupby(loc_key_tr.to_numpy()).median()
 
     test_city = test["city"].astype(str)
-    loc_key_te = (test["city"].astype(str) + "|"
-                  + test["locality_norm"].astype(str))
+    loc_key_te = join_keys(test, "city", "locality_norm")
 
     out = {
         "baseline_global_median": np.full(len(test), global_med),
@@ -180,8 +178,7 @@ def run(
                                random_state=seed).reset_index(drop=True)
         print(f"  QUICK MODE: subsampled to {len(corpus):,} rows")
 
-    groups = (corpus["city"].astype(str) + "|"
-              + corpus["locality_norm"].astype(str)).to_numpy()
+    groups = join_keys(corpus, "city", "locality_norm").to_numpy()
 
     tr_idx, cal_idx, te_idx = grouped_split(groups, seed=seed)
     print(f"  grouped split -> train {len(tr_idx):,} | "
@@ -420,8 +417,7 @@ def _random_split_contrast(corpus: pd.DataFrame, seed: int,
                                   n_splits=n_splits)
         X_te, _ = pipe.transform(te_df), pipe.target(te_df)
 
-        groups_tr = (tr_df["city"].astype(str) + "|"
-                     + tr_df["locality_norm"].astype(str)).to_numpy()
+        groups_tr = join_keys(tr_df, "city", "locality_norm").to_numpy()
         m = ATLASValuationModel(n_splits=n_splits, random_state=seed,
                                 use_embedding_net=False, verbose=False)
         m.fit(X_tr, y_tr, groups_tr)
