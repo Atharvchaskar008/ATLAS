@@ -141,6 +141,8 @@ Serve it yourself: `GET /api/evidence/provenance`, `/data-quality`,
 | Requirement | How |
 |---|---|
 | **Across India** | National gazetteer, **1.1 M places, all 36 states**, sub-ms lookup |
+| **Commercial property** | Income capitalisation (NOI / cap rate), lease & covenant adjustment, implied-yield overpricing test |
+| **Land** | Cost approach + **residual method** (GDV − construction − costs − margin), FAR-aware |
 | **Transaction data** | 39,739 real listings; pipeline accepts registered deeds when licensed |
 | **Government records** | IGR Maharashtra circle rates → statutory floor, stamp duty, §56(2)(x) flag |
 | **Market trends** | NHB RESIDEX city index → time-adjusts stale comparables forward |
@@ -149,6 +151,40 @@ Serve it yourself: `GET /api/evidence/provenance`, `/data-quality`,
 | **Explainable** | Exact TreeSHAP + every agent's cited reasoning |
 | **Reliable** | Conformal guarantee, IAAO ratio statistics, confidence tiers |
 | **Scalable** | 222 ms warm, stateless, adding a state is a data file |
+
+---
+
+## 5b. Commercial and land — why not the same model
+
+Running the residential hedonic model over a shop would be wrong, not just
+inaccurate. A flat is bought for occupation, so its price tracks comparable
+flats. A shop is bought for its income, so its value is that income
+capitalised — two shops with identical area and address differ threefold if
+one is let to a bank on a nine-year lease and the other is vacant.
+
+So commercial and land use the framework the profession actually uses (RICS
+Red Book / IVS 105): **sales comparison, income capitalisation and cost**,
+reconciled by applicability × evidence.
+
+**The commercial overpricing test is the implied yield** — sharper than
+price-per-sqft because it cannot be argued away with finish quality:
+
+```
+Mumbai shop, ₹2,00,000/month rent, asking ₹5.5 Cr
+  implied yield     3.32%
+  market band       8.5 – 10.5%
+  VERDICT           SIGNIFICANTLY OVERPRICED
+  income supports   ₹1.92 Cr
+```
+
+Land uses the **residual method** — gross development value less
+construction, costs and developer margin. It explains what comparison cannot:
+two identical plots across a road differ in value by the ratio of their
+permitted FAR, because one carries twice the saleable area.
+
+**Every approach abstains rather than guessing.** Ask for a commercial
+valuation with no rent and you get `insufficient_inputs` with an explanation,
+not a number derived from floor area.
 
 ---
 
@@ -197,8 +233,10 @@ firm would be permitted to deploy.
 
 Stated because a submission that hides its gaps is not trustworthy.
 
-- **Commercial and land valuation** — the PS covers both; the model is
-  residential only. Schema supports the classes; no training data for them.
+- **No commercial or land training data.** The valuation framework is
+  implemented (income capitalisation, cost, residual) but no *statistical
+  model* is fitted for these classes, because the corpus holds none. Inputs
+  come from the caller; the engine abstains rather than guessing.
 - **GNN not integrated** — written and documented, not yet trained or
   measured. Any accuracy claim for it would be unearned.
 - **Mumbai MdAPE is 47.9%** — far worse than Thane (10.1%) or Bangalore
