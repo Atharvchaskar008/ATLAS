@@ -48,7 +48,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[var(--ink)] leading-[1.08] font-sans">
             <DecryptedText
-              text="Know the true market value of any property."
+              text="A property doesn't have a price. It has a range."
               speed={30}
               maxIterations={12}
               animateOn="view"
@@ -56,7 +56,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-xl font-normal leading-relaxed font-sans">
-            Online real estate portals often show inflated asking prices. ATLAS calculates the honest, transacted market value and official circle rates before you buy, sell, or finance.
+            Every valuation tool gives you one number that serves nobody's interest. ATLAS runs eight agents — seller, buyer, broker, lender and four more — each modelling one party to the deal. The spread between them is the range a transaction actually lands in, and it tells you plainly whether an asking price is defensible.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -90,37 +90,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
           
           <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] p-5 hover:border-[var(--line-strong)] transition-all">
             <div className="font-mono text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight">
-              <CountUp to={36} duration={1.8} />
+              <CountUp to={39739} duration={2} />
             </div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-secondary)] mt-2">
-              Maharashtra Districts
+              Real Listings Analysed
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] p-5 hover:border-[var(--line-strong)] transition-all">
             <div className="font-mono text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight">
-              <CountUp to={3500} duration={2} suffix="+" />
+              <CountUp to={21} duration={1.6} />
             </div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-secondary)] mt-2">
-              Registered Sales Comps
+              States &middot; 60 Cities
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] p-5 hover:border-[var(--line-strong)] transition-all">
             <div className="font-mono text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight">
-              <CountUp to={100} duration={1.5} suffix="%" />
+              <CountUp to={8} duration={1.4} />
             </div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-secondary)] mt-2">
-              ASR Circle Rate Anchors
+              Stakeholder Agents
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] p-5 hover:border-[var(--line-strong)] transition-all">
             <div className="font-mono text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight">
-              0%
+              <CountUp to={90.9} duration={1.8} suffix="%" />
             </div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-secondary)] mt-2">
-              Speculative Markup
+              Interval Coverage
             </div>
           </div>
 
@@ -151,12 +151,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
                   No listing portal markups.
                 </h3>
                 <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed font-sans">
-                  Sellers often inflate public listing prices by 10% to 15% just to leave room for negotiation. ATLAS analyzes actual registered transaction records so you know what buyers actually paid.
+                  Sellers quote above what they expect to get. ATLAS models the seller, the buyer, the broker and the lender separately, so you see the range a deal actually lands in — not one number that serves nobody.
                 </p>
               </div>
               <div className="pt-6 border-t border-[var(--line)] mt-8 text-xs font-mono text-[var(--ink-secondary)] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[var(--ink)]" />
-                <span>Calibrated against registered deeds, not asking prices</span>
+                <span>Trained on 39,739 real listings — asking prices, labelled as such</span>
               </div>
             </div>
 
@@ -206,7 +206,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
             <span>— Property Valuation & Assessment Engine</span>
           </div>
           <div className="flex items-center space-x-6">
-            <span>All 36 Maharashtra Districts</span>
+            <span>Pan-India · 21 States · 1.1M places</span>
             <span>ASR 2024–2026</span>
             <span>© 2026 ATLAS</span>
           </div>

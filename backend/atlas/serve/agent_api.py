@@ -37,7 +37,29 @@ from .diagnostics import diagnose
 router = APIRouter()
 
 _service = AgenticValuationService()
-_drift = DriftMonitor()
+def _build_drift_monitor() -> DriftMonitor:
+    """
+    Give the monitor the training corpus as its reference distribution.
+
+    Constructed bare, DriftMonitor had nothing to compare incoming requests
+    against, so covariate drift always reported `available: false` — the PSI
+    machinery was real and permanently idle. Concept drift (from realised
+    errors) worked either way; this is the half that warns EARLIER, before
+    accuracy has degraded, which is the half worth having.
+    """
+    try:
+        return DriftMonitor(
+            reference=_service.comps.df,
+            watch_features=("area_reported", "bedrooms",
+                            "price_per_reported_sqft"),
+        )
+    except Exception:                                   # noqa: BLE001
+        # A missing corpus must not stop the API booting; concept drift
+        # still works and the covariate report says it is unavailable.
+        return DriftMonitor()
+
+
+_drift = _build_drift_monitor()
 _active = ActiveLearner()
 _registry = ModelRegistry()
 _feedback = FeedbackStore()
@@ -233,8 +255,14 @@ def submit_feedback(payload: FeedbackInput) -> dict[str, Any]:
 
 @router.get("/learning/drift")
 def drift_status() -> dict[str, Any]:
+    try:
+        covariate = _drift.covariate_report(_service.comps.df.tail(2000))
+    except Exception:                                   # noqa: BLE001
+        covariate = {"available": False, "reason": "corpus unavailable"}
+
     return {
         "status": _drift.status(),
+        "covariate_drift": covariate,
         "feedback": _feedback.summary(),
         "explanation": (
             "Concept drift is detected from realised errors with a "

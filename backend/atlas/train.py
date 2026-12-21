@@ -56,6 +56,7 @@ from .models.conformal import (
     MondrianConformalizer,
     coverage_by_group,
 )
+from .learning.continual import ModelRegistry, corpus_fingerprint
 from .models.metrics import by_slice, interval_report, valuation_report
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -368,6 +369,47 @@ def run(
         },
         ARTIFACT_DIR / "avm.joblib",
         compress=3,
+    )
+
+    # ---- register this run, and gate promotion on it ----
+    #
+    # The registry existed and was tested but nothing ever wrote to it, so
+    # /api/learning/registry returned an empty shelf: the champion/challenger
+    # policy was real and had no candidates to apply it to.
+    registry = ModelRegistry()
+    incumbent = registry.champion()
+    version = registry.register(
+        metrics={
+            "mdape": main["mdape"],
+            "pe10": main["pe10"],
+            "cod": main["cod"],
+            "slices": slices,
+            "intervals": {"conformalised": iv_conformal},
+        },
+        corpus_rows=int(len(corpus)),
+        corpus_hash=corpus_fingerprint(corpus),
+        notes=(
+            f"grouped-split MdAPE {main['mdape']}%, "
+            f"conformal coverage {iv_conformal.get('empirical_coverage')}"
+        ),
+    )
+    decision = registry.evaluate_promotion(
+        {"metrics": version.metrics}, incumbent
+    )
+    if decision["promote"]:
+        registry.promote(version.version_id)
+        print(f"\nPROMOTED {version.version_id}: {decision['reason']}")
+    else:
+        print(f"\nNOT promoted ({version.version_id}): {decision['reason']}")
+    card["registry"] = {
+        "version_id": version.version_id,
+        "promotion_decision": decision,
+        "previous_champion": (
+            incumbent.get("version_id") if incumbent else None
+        ),
+    }
+    (ARTIFACT_DIR / "model_card.json").write_text(
+        json.dumps(card, indent=2, default=str), encoding="utf-8"
     )
 
     print(f"\nModel card : {ARTIFACT_DIR / 'model_card.json'}")

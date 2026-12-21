@@ -1,0 +1,1890 @@
+[
+  {
+    "version_id": "v0001-1797861161",
+    "created_at": "2026-12-21T13:52:41.085441+00:00",
+    "corpus_rows": 39739,
+    "corpus_hash": "fa181fe0d4498d9c",
+    "metrics": {
+      "mdape": 28.14,
+      "pe10": 19.66,
+      "cod": 38.769,
+      "slices": {
+        "city": {
+          "Bangalore": {
+            "label": "city=Bangalore",
+            "n": 2533,
+            "mdape": 24.522,
+            "mape": 31.381,
+            "pe10": 22.03,
+            "pe20": 43.15,
+            "pe05": 11.21,
+            "fsd": 0.4675,
+            "median_signed_pe": -5.348,
+            "median_ratio": 0.9465,
+            "mean_ratio": 1.0001,
+            "cod": 32.801,
+            "prd": 1.2714,
+            "prb": -0.126,
+            "prb_r_squared": 0.0661,
+            "rmse": 11592840.7,
+            "mae": 4935802.9,
+            "r2_on_price": 0.4498,
+            "r2_on_log_price": 0.6405,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9465,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 32.8009,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.2714,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.126,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Chennai": {
+            "label": "city=Chennai",
+            "n": 498,
+            "mdape": 22.057,
+            "mape": 32.484,
+            "pe10": 22.49,
+            "pe20": 45.18,
+            "pe05": 10.64,
+            "fsd": 0.4231,
+            "median_signed_pe": 6.844,
+            "median_ratio": 1.0684,
+            "mean_ratio": 1.0968,
+            "cod": 29.952,
+            "prd": 1.2714,
+            "prb": -0.32579,
+            "prb_r_squared": 0.2561,
+            "rmse": 5228924.2,
+            "mae": 2522982.7,
+            "r2_on_price": 0.3392,
+            "r2_on_log_price": 0.45,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0684,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 29.9523,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.2714,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.3258,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Delhi": {
+            "label": "city=Delhi",
+            "n": 602,
+            "mdape": 34.753,
+            "mape": 46.251,
+            "pe10": 17.44,
+            "pe20": 31.06,
+            "pe05": 8.97,
+            "fsd": 0.7375,
+            "median_signed_pe": -5.398,
+            "median_ratio": 0.946,
+            "mean_ratio": 1.0621,
+            "cod": 48.567,
+            "prd": 1.4593,
+            "prb": -0.23729,
+            "prb_r_squared": 0.1041,
+            "rmse": 12141893.9,
+            "mae": 5489230.6,
+            "r2_on_price": 0.2997,
+            "r2_on_log_price": 0.4666,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.946,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 48.5674,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.4593,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2373,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Hyderabad": {
+            "label": "city=Hyderabad",
+            "n": 336,
+            "mdape": 25.332,
+            "mape": 29.044,
+            "pe10": 21.13,
+            "pe20": 39.58,
+            "pe05": 11.61,
+            "fsd": 0.304,
+            "median_signed_pe": 13.654,
+            "median_ratio": 1.1365,
+            "mean_ratio": 1.1394,
+            "cod": 23.588,
+            "prd": 1.1799,
+            "prb": -0.14749,
+            "prb_r_squared": 0.1794,
+            "rmse": 4624847.5,
+            "mae": 2754281.3,
+            "r2_on_price": 0.7618,
+            "r2_on_log_price": 0.7644,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.1365,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 23.5876,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.1799,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.1475,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 0,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Kolkata": {
+            "label": "city=Kolkata",
+            "n": 693,
+            "mdape": 36.956,
+            "mape": 46.391,
+            "pe10": 12.84,
+            "pe20": 28.28,
+            "pe05": 6.06,
+            "fsd": 0.5505,
+            "median_signed_pe": 5.472,
+            "median_ratio": 1.0547,
+            "mean_ratio": 1.1589,
+            "cod": 43.787,
+            "prd": 1.3197,
+            "prb": -0.77676,
+            "prb_r_squared": 0.4804,
+            "rmse": 3823619.3,
+            "mae": 2558973.1,
+            "r2_on_price": 0.0866,
+            "r2_on_log_price": 0.0942,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0547,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 43.7874,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3197,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.7768,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Mumbai": {
+            "label": "city=Mumbai",
+            "n": 804,
+            "mdape": 47.943,
+            "mape": 66.31,
+            "pe10": 12.81,
+            "pe20": 25.25,
+            "pe05": 6.09,
+            "fsd": 0.8041,
+            "median_signed_pe": 9.692,
+            "median_ratio": 1.0969,
+            "mean_ratio": 1.3374,
+            "cod": 59.992,
+            "prd": 1.5825,
+            "prb": -0.55461,
+            "prb_r_squared": 0.3231,
+            "rmse": 12811365.0,
+            "mae": 7522798.1,
+            "r2_on_price": 0.1884,
+            "r2_on_log_price": 0.2972,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0969,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 59.992,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.5825,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.5546,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Gurgaon": {
+            "label": "city=Gurgaon",
+            "n": 41,
+            "mdape": 23.084,
+            "mape": 23.701,
+            "pe10": 34.15,
+            "pe20": 43.9,
+            "pe05": 12.2,
+            "fsd": 0.3017,
+            "median_signed_pe": -8.321,
+            "median_ratio": 0.9168,
+            "mean_ratio": 0.9056,
+            "cod": 24.343,
+            "prd": 1.107,
+            "prb": -0.08112,
+            "prb_r_squared": 0.0807,
+            "rmse": 10559822.5,
+            "mae": 5672200.3,
+            "r2_on_price": 0.8045,
+            "r2_on_log_price": 0.7958,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9168,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 24.3428,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.107,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.0811,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Noida": {
+            "label": "city=Noida",
+            "n": 64,
+            "mdape": 16.079,
+            "mape": 22.981,
+            "pe10": 23.44,
+            "pe20": 60.94,
+            "pe05": 14.06,
+            "fsd": 0.2748,
+            "median_signed_pe": 8.162,
+            "median_ratio": 1.0816,
+            "mean_ratio": 1.0482,
+            "cod": 20.489,
+            "prd": 1.2018,
+            "prb": -0.14744,
+            "prb_r_squared": 0.2408,
+            "rmse": 6741172.1,
+            "mae": 3180074.7,
+            "r2_on_price": 0.6977,
+            "r2_on_log_price": 0.8251,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0816,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 20.4892,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.2018,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.1474,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Ghaziabad": {
+            "n": 5,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Greater Noida": {
+            "label": "city=Greater Noida",
+            "n": 39,
+            "mdape": 23.854,
+            "mape": 31.708,
+            "pe10": 17.95,
+            "pe20": 46.15,
+            "pe05": 15.38,
+            "fsd": 0.2791,
+            "median_signed_pe": 19.388,
+            "median_ratio": 1.1939,
+            "mean_ratio": 1.2292,
+            "cod": 23.167,
+            "prd": 1.0096,
+            "prb": 0.00893,
+            "prb_r_squared": 0.001,
+            "rmse": 2970211.1,
+            "mae": 2087402.9,
+            "r2_on_price": 0.6999,
+            "r2_on_log_price": 0.7637,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.1939,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 23.1668,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.0096,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": true,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": 0.0089,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": true,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 2,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Pune": {
+            "label": "city=Pune",
+            "n": 75,
+            "mdape": 21.602,
+            "mape": 25.868,
+            "pe10": 32.0,
+            "pe20": 46.67,
+            "pe05": 12.0,
+            "fsd": 0.2283,
+            "median_signed_pe": 19.21,
+            "median_ratio": 1.1921,
+            "mean_ratio": 1.2007,
+            "cod": 17.738,
+            "prd": 1.1546,
+            "prb": -0.12215,
+            "prb_r_squared": 0.2023,
+            "rmse": 5425177.1,
+            "mae": 2283362.6,
+            "r2_on_price": 0.7717,
+            "r2_on_log_price": 0.8067,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.1921,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 17.738,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.1546,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.1221,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 0,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "New Delhi": {
+            "n": 9,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Ahmedabad": {
+            "n": 21,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Navi Mumbai": {
+            "n": 12,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Thane": {
+            "label": "city=Thane",
+            "n": 34,
+            "mdape": 10.084,
+            "mape": 16.69,
+            "pe10": 47.06,
+            "pe20": 79.41,
+            "pe05": 23.53,
+            "fsd": 0.2402,
+            "median_signed_pe": 4.702,
+            "median_ratio": 1.047,
+            "mean_ratio": 1.087,
+            "cod": 15.676,
+            "prd": 1.1085,
+            "prb": -0.11724,
+            "prb_r_squared": 0.1654,
+            "rmse": 2455213.5,
+            "mae": 1181952.3,
+            "r2_on_price": 0.8855,
+            "r2_on_log_price": 0.8815,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.047,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 15.6764,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.1085,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.1172,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Faridabad": {
+            "n": 17,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Bhubaneswar": {
+            "n": 5,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Vijayawada": {
+            "n": 2,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Bhopal": {
+            "n": 3,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Jamshedpur": {
+            "n": 4,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Agra": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Aurangabad": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Jaipur": {
+            "label": "city=Jaipur",
+            "n": 36,
+            "mdape": 22.756,
+            "mape": 26.259,
+            "pe10": 25.0,
+            "pe20": 47.22,
+            "pe05": 22.22,
+            "fsd": 0.3341,
+            "median_signed_pe": 2.536,
+            "median_ratio": 1.0254,
+            "mean_ratio": 1.0457,
+            "cod": 25.416,
+            "prd": 1.1386,
+            "prb": -0.07311,
+            "prb_r_squared": 0.0428,
+            "rmse": 2895409.7,
+            "mae": 1811838.7,
+            "r2_on_price": 0.7796,
+            "r2_on_log_price": 0.7347,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0254,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 25.4158,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.1386,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.0731,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "Nagpur": {
+            "n": 6,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Guntur": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Haridwar": {
+            "n": 4,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Durgapur": {
+            "n": 2,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Ranchi": {
+            "n": 2,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Sonipat": {
+            "n": 5,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Vapi": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Varanasi": {
+            "n": 2,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Vadodara": {
+            "n": 20,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Visakhapatnam": {
+            "n": 7,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Kochi": {
+            "n": 2,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Mysore": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Goa": {
+            "n": 3,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Lucknow": {
+            "n": 21,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Nashik": {
+            "n": 4,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Guwahati": {
+            "n": 3,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Chandigarh": {
+            "n": 15,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Indore": {
+            "n": 8,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Coimbatore": {
+            "n": 7,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Dehradun": {
+            "n": 9,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "Gandhinagar": {
+            "n": 3,
+            "note": "below min_n=30; metrics withheld"
+          }
+        },
+        "price_quartile": {
+          "q4_dearest": {
+            "label": "price_quartile=q4_dearest",
+            "n": 1477,
+            "mdape": 38.322,
+            "mape": 39.642,
+            "pe10": 13.13,
+            "pe20": 25.86,
+            "pe05": 6.5,
+            "fsd": 0.5548,
+            "median_signed_pe": -33.658,
+            "median_ratio": 0.6634,
+            "mean_ratio": 0.7118,
+            "cod": 41.204,
+            "prd": 1.147,
+            "prb": 0.09348,
+            "prb_r_squared": 0.0123,
+            "rmse": 19628654.4,
+            "mae": 12144202.5,
+            "r2_on_price": 0.01,
+            "r2_on_log_price": -0.9743,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.6634,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 41.2045,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.147,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": 0.0935,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 0,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "q3": {
+            "label": "price_quartile=q3",
+            "n": 1444,
+            "mdape": 25.704,
+            "mape": 30.212,
+            "pe10": 19.67,
+            "pe20": 40.44,
+            "pe05": 9.83,
+            "fsd": 0.4397,
+            "median_signed_pe": -10.903,
+            "median_ratio": 0.891,
+            "mean_ratio": 0.9661,
+            "cod": 32.258,
+            "prd": 1.0106,
+            "prb": 0.95915,
+            "prb_r_squared": 0.5325,
+            "rmse": 3671696.8,
+            "mae": 2795495.7,
+            "r2_on_price": -4.7465,
+            "r2_on_log_price": -5.0524,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.891,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 32.2579,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.0106,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": true,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": 0.9592,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "q1_cheapest": {
+            "label": "price_quartile=q1_cheapest",
+            "n": 1522,
+            "mdape": 36.601,
+            "mape": 59.559,
+            "pe10": 13.8,
+            "pe20": 29.5,
+            "pe05": 7.42,
+            "fsd": 0.4864,
+            "median_signed_pe": 36.455,
+            "median_ratio": 1.3646,
+            "mean_ratio": 1.5728,
+            "cod": 32.447,
+            "prd": 1.0397,
+            "prb": 0.53929,
+            "prb_r_squared": 0.1544,
+            "rmse": 2647099.7,
+            "mae": 1834549.5,
+            "r2_on_price": -10.709,
+            "r2_on_log_price": -3.3585,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.3646,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 32.4467,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.0397,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": 0.5393,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 0,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "q2": {
+            "label": "price_quartile=q2",
+            "n": 1518,
+            "mdape": 16.45,
+            "mape": 26.119,
+            "pe10": 31.88,
+            "pe20": 57.05,
+            "pe05": 15.55,
+            "fsd": 0.3853,
+            "median_signed_pe": 3.731,
+            "median_ratio": 1.0373,
+            "mean_ratio": 1.1187,
+            "cod": 24.992,
+            "prd": 1.0056,
+            "prb": 1.0803,
+            "prb_r_squared": 0.585,
+            "rmse": 2403426.9,
+            "mae": 1509454.5,
+            "r2_on_price": -10.4517,
+            "r2_on_log_price": -5.2563,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0373,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 24.9924,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.0056,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": true,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": 1.0803,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 2,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          }
+        },
+        "bedrooms": {
+          "4": {
+            "label": "bedrooms=4",
+            "n": 543,
+            "mdape": 31.467,
+            "mape": 40.908,
+            "pe10": 19.52,
+            "pe20": 34.25,
+            "pe05": 10.31,
+            "fsd": 0.6326,
+            "median_signed_pe": -5.745,
+            "median_ratio": 0.9426,
+            "mean_ratio": 1.0394,
+            "cod": 43.114,
+            "prd": 1.3363,
+            "prb": -0.28536,
+            "prb_r_squared": 0.1603,
+            "rmse": 16869010.0,
+            "mae": 9718550.7,
+            "r2_on_price": 0.3419,
+            "r2_on_log_price": 0.4594,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9426,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 43.1138,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3363,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2854,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "3": {
+            "label": "bedrooms=3",
+            "n": 2131,
+            "mdape": 29.274,
+            "mape": 39.52,
+            "pe10": 18.72,
+            "pe20": 37.87,
+            "pe05": 8.87,
+            "fsd": 0.5696,
+            "median_signed_pe": -1.687,
+            "median_ratio": 0.9831,
+            "mean_ratio": 1.076,
+            "cod": 40.178,
+            "prd": 1.3764,
+            "prb": -0.33246,
+            "prb_r_squared": 0.2222,
+            "rmse": 10715347.5,
+            "mae": 5115308.4,
+            "r2_on_price": 0.2947,
+            "r2_on_log_price": 0.4619,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9831,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 40.1782,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3764,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.3325,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "2": {
+            "label": "bedrooms=2",
+            "n": 2434,
+            "mdape": 25.069,
+            "mape": 34.529,
+            "pe10": 21.28,
+            "pe20": 41.17,
+            "pe05": 10.89,
+            "fsd": 0.4947,
+            "median_signed_pe": 1.457,
+            "median_ratio": 1.0146,
+            "mean_ratio": 1.0844,
+            "cod": 34.01,
+            "prd": 1.2279,
+            "prb": -0.24526,
+            "prb_r_squared": 0.0985,
+            "rmse": 5151563.1,
+            "mae": 2592947.7,
+            "r2_on_price": 0.2418,
+            "r2_on_log_price": 0.345,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0146,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 34.0101,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.2279,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2453,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "1": {
+            "label": "bedrooms=1",
+            "n": 598,
+            "mdape": 32.386,
+            "mape": 49.197,
+            "pe10": 19.4,
+            "pe20": 36.62,
+            "pe05": 9.53,
+            "fsd": 0.6484,
+            "median_signed_pe": 9.65,
+            "median_ratio": 1.0965,
+            "mean_ratio": 1.2595,
+            "cod": 43.881,
+            "prd": 1.3117,
+            "prb": -0.23552,
+            "prb_r_squared": 0.0687,
+            "rmse": 4201435.7,
+            "mae": 2581470.9,
+            "r2_on_price": 0.2472,
+            "r2_on_log_price": 0.2936,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0965,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 43.8809,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3117,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2355,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "6": {
+            "label": "bedrooms=6",
+            "n": 70,
+            "mdape": 37.058,
+            "mape": 54.529,
+            "pe10": 11.43,
+            "pe20": 22.86,
+            "pe05": 4.29,
+            "fsd": 0.9181,
+            "median_signed_pe": -3.184,
+            "median_ratio": 0.9682,
+            "mean_ratio": 1.1897,
+            "cod": 56.323,
+            "prd": 1.436,
+            "prb": -0.28866,
+            "prb_r_squared": 0.0635,
+            "rmse": 27357491.3,
+            "mae": 13099008.1,
+            "r2_on_price": 0.1805,
+            "r2_on_log_price": 0.3242,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9682,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 56.3228,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.436,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2887,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "5": {
+            "label": "bedrooms=5",
+            "n": 117,
+            "mdape": 40.282,
+            "mape": 47.642,
+            "pe10": 14.53,
+            "pe20": 28.21,
+            "pe05": 10.26,
+            "fsd": 0.6814,
+            "median_signed_pe": -4.124,
+            "median_ratio": 0.9588,
+            "mean_ratio": 1.1272,
+            "cod": 49.556,
+            "prd": 1.3949,
+            "prb": -0.29491,
+            "prb_r_squared": 0.1278,
+            "rmse": 22671854.9,
+            "mae": 11231522.9,
+            "r2_on_price": 0.4562,
+            "r2_on_log_price": 0.4423,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9588,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 49.5564,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3949,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2949,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "8": {
+            "n": 18,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "7": {
+            "label": "bedrooms=7",
+            "n": 30,
+            "mdape": 37.704,
+            "mape": 39.821,
+            "pe10": 10.0,
+            "pe20": 30.0,
+            "pe05": 6.67,
+            "fsd": 0.6122,
+            "median_signed_pe": -18.677,
+            "median_ratio": 0.8132,
+            "mean_ratio": 0.9626,
+            "cod": 45.206,
+            "prd": 1.338,
+            "prb": -0.3293,
+            "prb_r_squared": 0.1636,
+            "rmse": 18330477.2,
+            "mae": 11505567.5,
+            "r2_on_price": 0.3135,
+            "r2_on_log_price": 0.3941,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.8132,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": false,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 45.2063,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.338,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.3293,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 0,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "9": {
+            "n": 13,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "10": {
+            "n": 6,
+            "note": "below min_n=30; metrics withheld"
+          },
+          "11": {
+            "n": 1,
+            "note": "below min_n=30; metrics withheld"
+          }
+        },
+        "geo_precision": {
+          "city": {
+            "label": "geo_precision=city",
+            "n": 5408,
+            "mdape": 29.117,
+            "mape": 40.225,
+            "pe10": 18.82,
+            "pe20": 36.96,
+            "pe05": 9.47,
+            "fsd": 0.5872,
+            "median_signed_pe": -0.213,
+            "median_ratio": 0.9979,
+            "mean_ratio": 1.0958,
+            "cod": 40.31,
+            "prd": 1.3532,
+            "prb": -0.20436,
+            "prb_r_squared": 0.1038,
+            "rmse": 10457246.4,
+            "mae": 4746316.1,
+            "r2_on_price": 0.4136,
+            "r2_on_log_price": 0.5509,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 0.9979,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 40.3103,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.3532,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.2044,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "society": {
+            "label": "geo_precision=society",
+            "n": 546,
+            "mdape": 19.299,
+            "mape": 26.62,
+            "pe10": 28.02,
+            "pe20": 51.1,
+            "pe05": 13.74,
+            "fsd": 0.31,
+            "median_signed_pe": 8.626,
+            "median_ratio": 1.0863,
+            "mean_ratio": 1.102,
+            "cod": 23.574,
+            "prd": 1.1632,
+            "prb": -0.10852,
+            "prb_r_squared": 0.1123,
+            "rmse": 5502937.4,
+            "mae": 2518238.3,
+            "r2_on_price": 0.7683,
+            "r2_on_log_price": 0.7551,
+            "iaao_compliance": {
+              "appraisal_level": {
+                "value": 1.0863,
+                "acceptable_range": [
+                  0.9,
+                  1.1
+                ],
+                "pass": true,
+                "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+              },
+              "uniformity_cod": {
+                "value": 23.5737,
+                "acceptable_range": [
+                  5.0,
+                  15.0
+                ],
+                "pass": false,
+                "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+              },
+              "vertical_equity_prd": {
+                "value": 1.1632,
+                "acceptable_range": [
+                  0.98,
+                  1.03
+                ],
+                "pass": false,
+                "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+              },
+              "vertical_equity_prb": {
+                "value": -0.1085,
+                "acceptable_range": [
+                  -0.05,
+                  0.05
+                ],
+                "pass": false,
+                "note": "PRB is the change in ratio per doubling of value."
+              },
+              "summary": {
+                "passed": 1,
+                "total": 4,
+                "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+              }
+            },
+            "metric_notes": {
+              "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+              "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+            }
+          },
+          "unknown": {
+            "n": 7,
+            "note": "below min_n=30; metrics withheld"
+          }
+        }
+      },
+      "intervals": {
+        "conformalised": {
+          "label": "conformalised",
+          "n": 5961,
+          "target_coverage": 0.9,
+          "empirical_coverage": 0.9086,
+          "coverage_gap": 0.0086,
+          "mean_width": 17918548.8,
+          "median_width": 12531836.2,
+          "median_relative_width": 1.6021,
+          "mean_interval_score": 28934309.9,
+          "below_lower_share": 0.0372,
+          "above_upper_share": 0.0542,
+          "verdict": "calibrated"
+        }
+      }
+    },
+    "is_champion": true,
+    "promoted_at": "2026-12-21T13:52:41.109166+00:00",
+    "notes": "initial champion: grouped-split MdAPE 28.14%, conformal coverage 90.9%"
+  }
+]
