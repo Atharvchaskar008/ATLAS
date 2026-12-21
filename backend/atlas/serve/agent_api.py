@@ -32,6 +32,7 @@ from ..learning.continual import (
 from ..market.index import MarketIndex
 from ..market.statutory import circle_rate_for
 from .api import ValuationInput
+from .diagnostics import diagnose
 
 router = APIRouter()
 
@@ -71,17 +72,26 @@ def agentic_value(payload: AgenticInput) -> dict[str, Any]:
             status_code=503,
             detail="Model artifact not built. Run: python -m atlas.train",
         )
+    checks = diagnose(payload.model_dump())
+    if checks["blocked"]:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": checks["summary"], "diagnostics": checks},
+        )
+
     req = payload.to_request()
     if req.city and req.locality:
         _active.record_query(req.city, req.locality)
     try:
-        return _service.value(
+        out = _service.value(
             req,
             quoted_price_inr=payload.quoted_price_inr,
             max_comps=payload.max_comparables,
         )
     except Exception as exc:                            # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+    out["input_diagnostics"] = checks
+    return out
 
 
 @router.post("/agentic/warmup")

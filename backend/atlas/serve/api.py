@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from ..data.schema import AreaBasis, PropertyClass
 from ..data.sources import citation_block, manifest_summary
+from .diagnostics import diagnose, field_coverage_report
 from .valuation import TIERS, ValuationRequest, ValuationService
 
 ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "artifacts"
@@ -101,10 +102,24 @@ def estimate(payload: ValuationInput) -> dict[str, Any]:
             status_code=503,
             detail="Model artifact not built. Run: python -m atlas.train",
         )
+
+    # Check the inputs BEFORE pricing. A 60 sqft flat used to come back at
+    # Rs 14 lakh with high confidence; a floor above the top of its own
+    # building was accepted silently.
+    checks = diagnose(payload.model_dump())
+    if checks["blocked"]:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": checks["summary"], "diagnostics": checks},
+        )
+
     try:
-        return _service.value(payload.to_request())
+        result = _service.value(payload.to_request())
     except Exception as exc:                            # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    result["input_diagnostics"] = checks
+    return result
 
 
 @router.get("/valuation/confidence-policy")
@@ -286,6 +301,18 @@ def health() -> dict[str, Any]:
         "model_card": card_exists,
         "artifacts": sorted(p.name for p in ARTIFACT_DIR.glob("*.json")),
     }
+
+
+@router.get("/meta/field-coverage")
+def field_coverage() -> dict[str, Any]:
+    """
+    Which request fields the engine can actually use.
+
+    Served so a UI can grey out fields that do nothing instead of inviting
+    people to fill them in. `age_years` is the clearest case: no ingest
+    adapter populates it, so the feature is constant and unlearnable.
+    """
+    return field_coverage_report()
 
 
 @router.get("/meta/enums")

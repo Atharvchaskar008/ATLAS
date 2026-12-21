@@ -1,1 +1,2 @@
 {"ts": "2026-12-21T09:16:05.048124+00:00", "trace_id": "t1", "predicted_inr": 16000000.0, "actual_inr": 15200000.0, "outcome": "transacted", "city": "Mumbai", "locality": "Powai", "notes": "", "counts_as_ground_truth": true}
+{"ts": "2026-12-21T12:59:52.499437+00:00", "trace_id": "smoke", "predicted_inr": 16000000.0, "actual_inr": 15400000.0, "outcome": "transacted", "city": "Mumbai", "locality": "Powai", "notes": "", "counts_as_ground_truth": true}

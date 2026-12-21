@@ -81,6 +81,9 @@ def index() -> dict[str, Any]:
         "endpoints": {
             "valuation": [
                 "POST /api/valuation/estimate",
+                "POST /api/valuation/estimate-legacy",
+                "POST /api/valuation/commercial",
+                "GET  /api/valuation/commercial/parameters",
                 "GET  /api/valuation/confidence-policy",
             ],
             "agentic": [
@@ -104,6 +107,11 @@ def index() -> dict[str, Any]:
             "market": [
                 "GET /api/market/index",
                 "GET /api/market/statutory",
+            ],
+            "meta": [
+                "GET  /api/meta/enums",
+                "GET  /api/meta/field-coverage",
+                "POST /api/warmup",
             ],
         },
         "attribution": (
