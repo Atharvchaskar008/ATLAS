@@ -37,7 +37,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..data.schema import PropertyClass
+from ..data.schema import PropertyClass, join_keys
 from .locality_encoder import HierarchicalTargetEncoder
 from .spatial_price import SpatialPriceField
 
@@ -255,8 +255,7 @@ class FeaturePipeline:
         if self.use_spatial_price:
             groups = (
                 oof_groups if oof_groups is not None
-                else (df["city"].astype(str) + "|"
-                      + df["locality_norm"].astype(str)).to_numpy()
+                else join_keys(df, "city", "locality_norm").to_numpy()
             )
             spatial = self.spatial.fit_transform_oof(
                 df, y, groups=groups, n_splits=n_splits

@@ -36,7 +36,7 @@ from typing import Any, Iterable
 
 import pandas as pd
 
-from .schema import GeoPrecision, normalise_locality
+from .schema import GeoPrecision, join_keys, normalise_locality
 
 _HERE = Path(__file__).resolve()
 CACHE_DIR = _HERE.parents[3] / "data" / "processed" / "osm_cache"
@@ -187,8 +187,7 @@ def priority_targets(
     """
     counts = (
         corpus.assign(
-            _key=corpus["city"].astype(str) + "|"
-                 + corpus["locality_norm"].astype(str)
+            _key=join_keys(corpus, "city", "locality_norm")
         )
         .groupby(["_key", "city", "locality_norm"])
         .size()

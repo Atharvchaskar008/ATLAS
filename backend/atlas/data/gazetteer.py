@@ -38,7 +38,7 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
-from .schema import GeoPrecision, normalise_locality
+from .schema import GeoPrecision, join_keys, normalise_locality
 
 _HERE = Path(__file__).resolve()
 ARTIFACT_DIR = _HERE.parents[1] / "artifacts"
@@ -520,7 +520,7 @@ def build_gazetteer(
         by_precision[r.precision] = by_precision.get(r.precision, 0) + 1
 
     # --- row-weighted coverage (what actually matters) ---
-    keys = corpus["city"].astype(str) + "|" + corpus["locality_norm"].astype(str)
+    keys = join_keys(corpus, "city", "locality_norm")
     row_prec = keys.map(
         lambda k: resolutions[k].precision if k in resolutions
         else GeoPrecision.UNKNOWN.value
@@ -610,7 +610,7 @@ def apply_to_corpus(corpus: pd.DataFrame,
     beats an inferred one.
     """
     df = corpus.copy()
-    keys = df["city"].astype(str) + "|" + df["locality_norm"].astype(str)
+    keys = join_keys(df, "city", "locality_norm")
 
     need = df["lat"].isna() | df["lng"].isna()
     res_lat = keys.map(lambda k: resolutions[k].lat if k in resolutions else None)

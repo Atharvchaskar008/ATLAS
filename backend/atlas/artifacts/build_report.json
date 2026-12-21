@@ -1,43 +1,43 @@
 {
-  "built_at": "2026-12-21T05:09:06.173833+00:00",
-  "rows_final": 41841,
+  "built_at": "2026-12-21T06:42:25.809178+00:00",
+  "rows_final": 39739,
   "rows_per_source_raw": {
     "metro_6city": 29135,
     "magicbricks_geo": 2004,
     "bengaluru_detail": 12791
   },
   "rows_per_source_final": {
-    "bengaluru_detail": 12143,
-    "magicbricks_geo": 1992,
-    "metro_6city": 27706
+    "bengaluru_detail": 11907,
+    "magicbricks_geo": 1960,
+    "metro_6city": 25872
   },
   "rows_per_city": {
-    "Bangalore": 17678,
-    "Mumbai": 6872,
-    "Kolkata": 6267,
-    "Chennai": 4200,
-    "Delhi": 3592,
-    "Hyderabad": 1876,
+    "Bangalore": 17100,
+    "Mumbai": 6368,
+    "Kolkata": 5941,
+    "Chennai": 3909,
+    "Delhi": 3232,
+    "Hyderabad": 1845,
     "Pune": 183,
-    "Noida": 149,
-    "Greater Noida": 123,
+    "Noida": 148,
+    "Greater Noida": 122,
     "Gurgaon": 101,
     "Thane": 100,
     "Ahmedabad": 67,
     "Jaipur": 58,
-    "Ghaziabad": 44,
-    "Navi Mumbai": 41,
+    "Ghaziabad": 43,
     "Vadodara": 40,
-    "Faridabad": 34,
+    "Navi Mumbai": 39,
     "Lucknow": 33,
-    "Bhopal": 27,
-    "Gandhinagar": 26,
+    "Faridabad": 33,
+    "Bhopal": 26,
+    "Gandhinagar": 24,
     "Bhubaneswar": 23,
     "Coimbatore": 21,
     "Nagpur": 21,
     "New Delhi": 20,
-    "Visakhapatnam": 18,
     "Indore": 17,
+    "Visakhapatnam": 17,
     "Chandigarh": 17,
     "Bhiwandi": 15,
     "Kochi": 15,
@@ -45,14 +45,14 @@
     "Sonipat": 11,
     "Nashik": 11,
     "Trivandrum": 10,
-    "Haridwar": 9,
     "Jamshedpur": 9,
     "Ranchi": 9,
     "Mysore": 8,
-    "Goa": 8,
-    "Surat": 7,
+    "Haridwar": 8,
     "Vijayawada": 7,
+    "Surat": 7,
     "Raipur": 7,
+    "Goa": 7,
     "Thrissur": 6,
     "Guwahati": 6,
     "Varanasi": 6,
@@ -74,32 +74,32 @@
     "Vrindavan": 1
   },
   "rows_per_state": {
-    "Karnataka": 17690,
-    "Maharashtra": 7247,
-    "West Bengal": 6269,
-    "Tamil Nadu": 4223,
-    "Delhi": 3612,
-    "Telangana": 1876,
-    "Uttar Pradesh": 362,
-    "Haryana": 146,
-    "Gujarat": 142,
+    "Karnataka": 17112,
+    "Maharashtra": 6741,
+    "West Bengal": 5943,
+    "Tamil Nadu": 3932,
+    "Delhi": 3252,
+    "Telangana": 1845,
+    "Uttar Pradesh": 359,
+    "Haryana": 145,
+    "Gujarat": 140,
     "Rajasthan": 65,
-    "Madhya Pradesh": 44,
+    "Madhya Pradesh": 43,
     "Kerala": 31,
-    "Andhra Pradesh": 27,
+    "Andhra Pradesh": 26,
     "Odisha": 23,
-    "Uttarakhand": 21,
     "Jharkhand": 20,
+    "Uttarakhand": 20,
     "Chandigarh": 17,
-    "Goa": 8,
     "Chhattisgarh": 7,
+    "Goa": 7,
     "Assam": 6,
     "Bihar": 5
   },
-  "unique_localities": 3347,
-  "rows_with_coordinates": 1821,
+  "unique_localities": 3276,
+  "rows_with_coordinates": 1791,
   "evidence_tier_mix": {
-    "listing": 41841
+    "listing": 39739
   },
   "area_calibration": {
     "method": "paired within-locality median price-per-reported-sqft ratio (carpet-quoted vs other bases), Bengaluru",
@@ -148,10 +148,261 @@
     ],
     "decision": "MEASUREMENT REJECTED \u2014 using documented prior (super_built_up=1.35). Reported above for transparency."
   },
+  "outlier_filter": {
+    "policy": {
+      "n_sigma": 4.0,
+      "min_log_deviation": 0.55,
+      "min_log_deviation_as_price_ratio": 1.733,
+      "max_log_deviation": 1.45,
+      "max_log_deviation_as_price_ratio": 4.263,
+      "min_group_size": 8,
+      "max_removal_share": 0.25,
+      "absolute_pps_band": [
+        900.0,
+        120000.0
+      ]
+    },
+    "method": "median/MAD robust z-score against the tightest sufficiently evidenced peer group, with an absolute deviation floor and a cap on per-group removal",
+    "why_median_mad": "mean and standard deviation are themselves inflated by the outliers being hunted, so a 22x error would raise the very threshold meant to catch it; median and MAD have a 50% breakdown point",
+    "rows_in": 41841,
+    "rows_flagged": 2102,
+    "share_flagged": 0.05024,
+    "flagged_by_source": {
+      "metro_6city": 1834,
+      "bengaluru_detail": 236,
+      "magicbricks_geo": 32
+    },
+    "flagged_by_city": {
+      "Bangalore": 578,
+      "Mumbai": 504,
+      "Delhi": 360,
+      "Kolkata": 326,
+      "Chennai": 291,
+      "Hyderabad": 31,
+      "Navi Mumbai": 2,
+      "Gandhinagar": 2,
+      "Noida": 1,
+      "Ghaziabad": 1
+    },
+    "peer_group_level_used": {
+      "loc_bed": 30528,
+      "locality": 5617,
+      "city_bed": 5434,
+      "city": 186,
+      "global": 76
+    },
+    "groups_hitting_removal_cap": [
+      {
+        "group": "Bangalore|hal 2nd",
+        "n": 11,
+        "wanted_to_remove": 3,
+        "actually_removed": 2
+      },
+      {
+        "group": "Bangalore|richmond town",
+        "n": 47,
+        "wanted_to_remove": 12,
+        "actually_removed": 11
+      },
+      {
+        "group": "Bangalore|sadashiva nagar",
+        "n": 14,
+        "wanted_to_remove": 4,
+        "actually_removed": 3
+      },
+      {
+        "group": "Bangalore|vajarahalli",
+        "n": 8,
+        "wanted_to_remove": 3,
+        "actually_removed": 2
+      },
+      {
+        "group": "Chennai|royapettah",
+        "n": 8,
+        "wanted_to_remove": 3,
+        "actually_removed": 2
+      },
+      {
+        "group": "Delhi|greater kailash",
+        "n": 74,
+        "wanted_to_remove": 23,
+        "actually_removed": 18
+      },
+      {
+        "group": "Delhi|kamla nagar",
+        "n": 14,
+        "wanted_to_remove": 5,
+        "actually_removed": 3
+      },
+      {
+        "group": "Delhi|okhla",
+        "n": 16,
+        "wanted_to_remove": 6,
+        "actually_removed": 4
+      },
+      {
+        "group": "Delhi|sainik farms",
+        "n": 14,
+        "wanted_to_remove": 4,
+        "actually_removed": 3
+      },
+      {
+        "group": "Kolkata|alipore",
+        "n": 100,
+        "wanted_to_remove": 26,
+        "actually_removed": 25
+      },
+      {
+        "group": "Kolkata|e m bypass",
+        "n": 27,
+        "wanted_to_remove": 10,
+        "actually_removed": 6
+      },
+      {
+        "group": "Mumbai|bandra east",
+        "n": 15,
+        "wanted_to_remove": 4,
+        "actually_removed": 3
+      },
+      {
+        "group": "Mumbai|khar west",
+        "n": 15,
+        "wanted_to_remove": 4,
+        "actually_removed": 3
+      },
+      {
+        "group": "Mumbai|prabhadevi",
+        "n": 10,
+        "wanted_to_remove": 3,
+        "actually_removed": 2
+      }
+    ],
+    "n_groups_hitting_cap": 14,
+    "worst_examples": [
+      {
+        "city": "Mumbai",
+        "locality": "Worli",
+        "bedrooms": 3.0,
+        "area_reported": 3498.0,
+        "price_inr": 2100000.0,
+        "price_per_sqft": 600.34,
+        "peer_median_pps": 41176.0,
+        "times_off": 68.6,
+        "peer_group_level": "loc_bed"
+      },
+      {
+        "city": "Mumbai",
+        "locality": "Worli",
+        "bedrooms": 3.0,
+        "area_reported": 3700.0,
+        "price_inr": 2300000.0,
+        "price_per_sqft": 621.62,
+        "peer_median_pps": 41176.0,
+        "times_off": 66.2,
+        "peer_group_level": "loc_bed"
+      },
+      {
+        "city": "Delhi",
+        "locality": "Greater Kailash",
+        "bedrooms": 5.0,
+        "area_reported": 7251.0,
+        "price_inr": 4800000.0,
+        "price_per_sqft": 661.98,
+        "peer_median_pps": 40490.0,
+        "times_off": 61.2,
+        "peer_group_level": "loc_bed"
+      },
+      {
+        "city": "Mumbai",
+        "locality": "Worli",
+        "bedrooms": 5.0,
+        "area_reported": 6900.0,
+        "price_inr": 7700000.0,
+        "price_per_sqft": 1115.94,
+        "peer_median_pps": 41780.0,
+        "times_off": 37.4,
+        "peer_group_level": "locality"
+      },
+      {
+        "city": "Mumbai",
+        "locality": "Worli",
+        "bedrooms": 3.0,
+        "area_reported": 3182.0,
+        "price_inr": 3500000.0,
+        "price_per_sqft": 1099.94,
+        "peer_median_pps": 41176.0,
+        "times_off": 37.4,
+        "peer_group_level": "loc_bed"
+      },
+      {
+        "city": "Kolkata",
+        "locality": "E M Bypass",
+        "bedrooms": 2.0,
+        "area_reported": 938.0,
+        "price_inr": 45000000.0,
+        "price_per_sqft": 47974.41,
+        "peer_median_pps": 1428.0,
+        "times_off": 33.6,
+        "peer_group_level": "locality"
+      },
+      {
+        "city": "Kolkata",
+        "locality": "Tollygunge",
+        "bedrooms": 4.0,
+        "area_reported": 2074.0,
+        "price_inr": 110000000.0,
+        "price_per_sqft": 53037.61,
+        "peer_median_pps": 1827.0,
+        "times_off": 29.0,
+        "peer_group_level": "loc_bed"
+      },
+      {
+        "city": "Delhi",
+        "locality": "Greater Kailash",
+        "bedrooms": 3.0,
+        "area_reported": 2250.0,
+        "price_inr": 188000000.0,
+        "price_per_sqft": 83555.56,
+        "peer_median_pps": 2962.0,
+        "times_off": 28.2,
+        "peer_group_level": "loc_bed"
+      }
+    ],
+    "note": "Flagged rows are REMOVED, never clipped. A clipped outlier is a fabricated observation sitting at the boundary.",
+    "noise_probe_before": {
+      "description": "price spread among listings identical on locality, bedrooms and area to within 5% \u2014 a ceiling on achievable accuracy",
+      "clusters": 6506,
+      "rows_covered": 29907,
+      "within_cluster_log_sd": 0.4604,
+      "implied_mdape_floor_pct": 36.39,
+      "pairwise_disagreement_pct": {
+        "p25": 21.9,
+        "p50": 70.9,
+        "p75": 227.6,
+        "p90": 621.0
+      }
+    },
+    "noise_probe_after": {
+      "description": "price spread among listings identical on locality, bedrooms and area to within 5% \u2014 a ceiling on achievable accuracy",
+      "clusters": 6216,
+      "rows_covered": 28291,
+      "within_cluster_log_sd": 0.3538,
+      "implied_mdape_floor_pct": 26.93,
+      "pairwise_disagreement_pct": {
+        "p25": 19.1,
+        "p50": 57.9,
+        "p75": 156.1,
+        "p90": 349.0
+      }
+    },
+    "threshold_rationale": "4.3x a peer group's median rate. Chosen conservatively from a threshold sweep: it removes 5.0% of rows and cuts the implied MdAPE noise floor from 36.4% to 26.9%, while still retaining genuine premium stock priced up to ~4x its locality median.",
+    "known_limitation_price_band_imbalance": "Removal is roughly 9x heavier in the outer price quartiles than the middle, at EVERY threshold tested, so the imbalance is structural rather than a tuning artifact: data errors produce extreme prices, which land in the outer quartiles by construction. The risk that some genuine luxury or distressed stock is removed with the errors is real and not fully eliminated. Per-quartile accuracy is reported in the model card's `slices` section so the effect is visible rather than assumed away."
+  },
   "drops": {
-    "total_dropped": 6446,
+    "total_dropped": 8548,
     "by_reason": {
       "metro_6city: exact duplicate row at source": 3828,
+      "price inconsistent with local peers (robust median/MAD rule)": 2102,
       "cross-source duplicate unit": 1857,
       "bengaluru_detail: exact duplicate row": 529,
       "implausible price_per_carpet_sqft (outside [800, 150000])": 193,
@@ -258,6 +509,32 @@
           "price_inr": 6950000.0,
           "price_per_carpet_sqft": 5285.915492957746
         }
+      ],
+      "price inconsistent with local peers (robust median/MAD rule)": [
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Electronic City Phase 1",
+          "carpet_sqft": 2174.814814814815,
+          "price_inr": 35500000.0,
+          "price_per_carpet_sqft": 16323.228882833788
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Begur",
+          "carpet_sqft": 1065.1851851851852,
+          "price_inr": 69000000.0,
+          "price_per_carpet_sqft": 64777.468706536856
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Jalahalli",
+          "carpet_sqft": 1111.111111111111,
+          "price_inr": 23500000.0,
+          "price_per_carpet_sqft": 21150.0
+        }
       ]
     }
   },
@@ -272,10 +549,10 @@
     "metro_6city\\Mumbai.csv": "d13fcb98f94684f03836f3cbcec369e2d21881a3fb28bae6daa347f559adc1bc"
   },
   "price_per_carpet_sqft": {
-    "p01": 1951.9,
-    "p25": 5500.0,
-    "median": 7593.8,
-    "p75": 11831.6,
-    "p99": 69828.8
+    "p01": 2299.1,
+    "p25": 5527.7,
+    "median": 7500.0,
+    "p75": 11268.2,
+    "p99": 48077.4
   }
 }

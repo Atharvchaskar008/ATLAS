@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from .data.ingest import load_corpus, PROCESSED_DIR
-from .data.schema import GeoPrecision, PropertyClass, join_keys
+from .data.schema import GeoPrecision, PropertyClass, as_key, join_keys
 from .data.sources import manifest_summary, verify_manifest
 from .features.build import FeaturePipeline
 from .models.avm import QUANTILES, ATLASValuationModel
@@ -229,7 +229,7 @@ def run(
     def strata_of(df: pd.DataFrame, pred_log: np.ndarray) -> np.ndarray:
         band = pd.qcut(pred_log, q=3, labels=["low", "mid", "high"],
                        duplicates="drop").astype(str)
-        return (df["city"].astype(str) + "|" + band).to_numpy()
+        return (as_key(df["city"]) + "|" + band).to_numpy()
 
     strat_cal = strata_of(calib_df, pred_calib_log)
     strat_test = strata_of(test_df, pred_test_log)

@@ -39,6 +39,7 @@ from .schema import (
     PropertyClass,
     normalise_locality,
 )
+from .outliers import OutlierPolicy, detect_local_outliers, noise_probe
 from .sources import SOURCES, EvidenceTier, verify_manifest
 
 # --------------------------------------------------------------------------
@@ -785,6 +786,43 @@ def build_corpus(
 
     df = df.reset_index(drop=True)
 
+    # --- local robust outlier removal ---
+    #
+    # A probe on near-identical listings (same locality, same bedrooms, area
+    # within 5%) found a MEDIAN price disagreement of 70.9% and a p90 of 621%.
+    # A six-fold gap between two listings of the same thing in the same
+    # neighbourhood is bad data, not market dispersion. Training on it teaches
+    # the model that such prices occur; scoring against it measures the
+    # model's ability to reproduce typos.
+    noise_before = noise_probe(df)
+    outlier_policy = OutlierPolicy(max_log_deviation=1.45)
+    flags, outlier_report = detect_local_outliers(df, policy=outlier_policy)
+    ledger.record(
+        "price inconsistent with local peers (robust median/MAD rule)",
+        int(flags.sum()), df[flags],
+    )
+    df = df[~flags].reset_index(drop=True)
+    noise_after = noise_probe(df)
+
+    outlier_report["noise_probe_before"] = noise_before
+    outlier_report["noise_probe_after"] = noise_after
+    outlier_report["threshold_rationale"] = (
+        "4.3x a peer group's median rate. Chosen conservatively from a "
+        "threshold sweep: it removes 5.0% of rows and cuts the implied MdAPE "
+        "noise floor from 36.4% to 26.9%, while still retaining genuine "
+        "premium stock priced up to ~4x its locality median."
+    )
+    outlier_report["known_limitation_price_band_imbalance"] = (
+        "Removal is roughly 9x heavier in the outer price quartiles than the "
+        "middle, at EVERY threshold tested, so the imbalance is structural "
+        "rather than a tuning artifact: data errors produce extreme prices, "
+        "which land in the outer quartiles by construction. The risk that "
+        "some genuine luxury or distressed stock is removed with the errors "
+        "is real and not fully eliminated. Per-quartile accuracy is reported "
+        "in the model card's `slices` section so the effect is visible rather "
+        "than assumed away."
+    )
+
     # --- report ---
     report: dict[str, Any] = {
         "built_at": pd.Timestamp.utcnow().isoformat(),
@@ -807,6 +845,7 @@ def build_corpus(
             df.groupby("evidence_tier").size().to_dict() if len(df) else {}
         ),
         "area_calibration": area_cal,
+        "outlier_filter": outlier_report,
         "drops": ledger.to_dict(),
         "raw_file_hashes": {
             str(p.relative_to(RAW_DIR)): _sha256_file(p)
