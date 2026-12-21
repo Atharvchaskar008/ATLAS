@@ -61,9 +61,19 @@ class AgenticValuationService:
     @property
     def comps(self) -> ComparableIndex:
         if self._comps is None:
-            path = PROCESSED / "corpus_geo.csv"
-            if not path.exists():
-                path = PROCESSED / "corpus.csv"
+            # Prefer the full corpus locally; fall back to the slim index
+            # that ships with the repository. A deployed instance has no
+            # data/processed/ because the full corpus is not versioned, and
+            # without this the comparable search would silently return
+            # nothing and every stakeholder agent would abstain.
+            for name in ("corpus_geo.csv", "corpus.csv", "comps_slim.csv"):
+                path = PROCESSED / name
+                if path.exists():
+                    break
+            else:
+                raise FileNotFoundError(
+                    f"no comparable corpus found in {PROCESSED}"
+                )
             df = pd.read_csv(path, low_memory=False)
             self._comps = ComparableIndex(df)
         return self._comps

@@ -69,3 +69,6 @@ docs/
 # A.T.L.A.S. data pipeline (raw sources are fetched at build time, never vendored)
 /data/raw/
 /data/processed/
+# ...except the slim comparable index, which the deployed engine needs and
+# which is small enough to version (5.7 MB vs 21 MB for the full corpus).
+!/data/processed/comps_slim.csv

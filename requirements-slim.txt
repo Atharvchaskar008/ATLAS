@@ -1,0 +1,27 @@
+# A.T.L.A.S. — slim serving profile (~260 MB installed)
+#
+# Drops torch and catboost, which together account for 865 MB of the full
+# install. Use this where the host caps image size.
+#
+# TRADE-OFF, stated plainly: the shipped model artifact is a stacked ensemble
+# whose members include CatBoost (stack weight 0.46) and the embedding network
+# (0.29). Unpickling it REQUIRES those libraries. To use this profile you must
+# retrain LightGBM-only:
+#
+#     python -m atlas.train --lightgbm-only
+#
+# That is a real accuracy cost, not a free saving, and the model card will
+# record the reduced ensemble.
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+python-dotenv>=1.0.0
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.14.0
+requests>=2.31.0
+scikit-learn>=1.5.0
+lightgbm>=4.5.0
+joblib>=1.4.0
+shap>=0.46.0

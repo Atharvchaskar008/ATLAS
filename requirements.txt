@@ -1,11 +1,31 @@
-fastapi>=0.115.0
-uvicorn>=0.30.0
-pydantic>=2.9.0
-scikit-learn>=1.5.0
-scipy>=1.14.0
-numpy>=1.26.0
-requests>=2.31.0
-python-dotenv>=1.0.0
-google-genai>=0.1.0
-mcp>=2.0.0
+# A.T.L.A.S. — runtime dependencies
+#
+# NOTE ON HOSTING: this set totals ~1.1 GB installed, which exceeds Vercel's
+# 250 MB serverless limit by a wide margin (torch alone is 520 MB, catboost
+# 345 MB). The engine is designed to run on a container host — Render, Railway,
+# Fly.io — not on a serverless function. See DEPLOYMENT.md.
 
+# --- API ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+python-dotenv>=1.0.0
+
+# --- data ---
+numpy>=1.26.0
+pandas>=2.2.0
+scipy>=1.14.0
+requests>=2.31.0
+
+# --- models ---
+scikit-learn>=1.5.0
+lightgbm>=4.5.0
+catboost>=1.2.5
+joblib>=1.4.0
+
+# --- explainability ---
+shap>=0.46.0
+
+# --- the entity-embedding network and the locality GNN ---
+# CPU build only; the GPU wheel is several gigabytes and buys nothing here.
+torch>=2.2.0
