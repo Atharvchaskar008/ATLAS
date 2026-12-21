@@ -1,8 +1,22 @@
-node_modules
-dist
-__pycache__
-*.pyc
-.env
+# Keep the build context small — the full corpus and raw sources are not
+# needed in the image (only data/processed/comps_slim.csv is COPYed).
 .git
-.gemini
-
+.github
+node_modules
+frontend/node_modules
+frontend/dist
+**/__pycache__
+*.pyc
+.venv
+venv
+data/raw
+data/processed/corpus.csv
+data/processed/corpus_geo.csv
+data/processed/osm_cache
+data/processed/geonames
+.playwright-mcp
+submission
+*.md
+!requirements.txt
+.env
+.env.*
