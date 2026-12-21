@@ -47,16 +47,17 @@ export interface ComparableProperty {
   adjustment_notes: string;
 }
 
+/** Statutory circle rate. Fields are null where no schedule is published. */
 export interface GovernmentBenchmark {
-  ready_reckoner_rate_carpet: number;
-  ready_reckoner_rate_builtup: number;
-  government_floor_value_lakhs: number;
-  market_premium_pct: number;
-  stamp_duty_pct: number;
-  stamp_duty_estimate_lakhs: number;
-  registration_charge_inr: number;
-  statutory_authority: string;
-  statutory_note: string;
+  ready_reckoner_rate_carpet?: number | null;
+  ready_reckoner_rate_builtup?: number | null;
+  government_floor_value_lakhs?: number | null;
+  market_premium_pct?: number | null;
+  stamp_duty_pct?: number | null;
+  stamp_duty_estimate_lakhs?: number | null;
+  registration_charge_inr?: number | null;
+  statutory_authority?: string | null;
+  statutory_note?: string | null;
 }
 
 export interface SurroundingLocalityAnalysis {
@@ -88,6 +89,9 @@ export interface SurroundingLocalityAnalysis {
 }
 
 export interface GeminiAiLayer {
+  /** Present when narrative generation is disabled; explains why. */
+  available?: boolean;
+  note?: string;
   source: string;
   livability_summary: string;
   infrastructure_catalysts: string[];
@@ -95,7 +99,54 @@ export interface GeminiAiLayer {
   appraisal_verdict: string;
 }
 
+/** Confidence tier attached to every valuation by the serving layer. */
+export interface ValuationConfidence {
+  tier: 'high' | 'moderate' | 'low' | 'insufficient' | string;
+  label?: string;
+  guidance?: string;
+  reasons?: string[];
+  locality_records?: number;
+  fallback_depth?: number;
+}
+
+/** One stakeholder agent's own view of the property. */
+export interface PanelAgentView {
+  role: string;
+  stance: string;
+  value_lakhs: number | null;
+  confidence: number;
+  reasoning: string;
+  abstained: boolean;
+  abstain_reason?: string | null;
+}
+
+/** Negotiation range and pricing verdict from the multi-agent panel. */
+export interface AgenticVerdictPayload {
+  fair_value_lakhs: number | null;
+  negotiation_range_lakhs: {
+    low: number | null;
+    high: number | null;
+    buyer_walk_away: number | null;
+    expected_clearing: number | null;
+    seller_ask: number | null;
+    max_financeable: number | null;
+  };
+  contestedness?: { score: number; interpretation: string };
+  expected_days_on_market?: number | null;
+  conflicts?: { type: string; severity: string; detail: string }[];
+  panel?: PanelAgentView[];
+  available?: boolean;
+  error?: string;
+}
+
 export interface ValuationResult {
+  confidence?: ValuationConfidence;
+  agentic_verdict?: AgenticVerdictPayload;
+  price_basis?: { basis: string; note: string };
+  area_basis?: string;
+  area_basis_note?: string;
+  estimated_value_crores?: number;
+  latency_ms?: number;
   estimated_value_lakhs: number;
   value_range_lakhs: {
     min: number;

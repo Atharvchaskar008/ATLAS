@@ -135,6 +135,58 @@ def comparables(
 
 
 # --------------------------------------------------------------------------
+# Legacy compatibility
+# --------------------------------------------------------------------------
+
+class LegacyPropertyInput(BaseModel):
+    """The request shape the existing React frontend already sends."""
+
+    locality: str = Field(default="Powai")
+    city: str = Field(default="")
+    state: str = Field(default="")
+    bhk: int = Field(default=2, ge=0, le=12)
+    carpet_sqft: float = Field(default=650.0, gt=50, le=50_000)
+    floor: int | None = Field(default=None, ge=-5, le=120)
+    total_floors: int | None = Field(default=None, ge=1, le=150)
+    age_years: int | None = Field(default=None, ge=0, le=120)
+    parking: str = Field(default="Covered")
+    facing: str = Field(default="East")
+    furnishing: str = Field(default="Unfurnished")
+    society_amenities: str = Field(default="Standard CHS")
+    lat: float | None = None
+    lng: float | None = None
+
+
+@router.post("/valuation/estimate-legacy")
+def estimate_legacy(payload: LegacyPropertyInput) -> dict[str, Any]:
+    """
+    The old response shape, served from the current engine.
+
+    Exists so the existing frontend shows real valuations immediately instead
+    of continuing to call the synthetic engine this project removed. New
+    capabilities arrive through the agentic endpoints as the UI adopts them.
+    """
+    from .compat import legacy_estimate
+
+    if not _service.base.ready:
+        raise HTTPException(status_code=503, detail="Model artifact not built")
+    if payload.city and payload.locality:
+        _active.record_query(payload.city, payload.locality)
+    try:
+        return legacy_estimate(
+            _service.base,
+            locality=payload.locality, city=payload.city, state=payload.state,
+            bhk=payload.bhk, carpet_sqft=payload.carpet_sqft,
+            floor=payload.floor, total_floors=payload.total_floors,
+            age_years=payload.age_years, parking=payload.parking,
+            furnishing=payload.furnishing, lat=payload.lat, lng=payload.lng,
+            agentic=_service,
+        )
+    except Exception as exc:                            # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+# --------------------------------------------------------------------------
 # Continual learning
 # --------------------------------------------------------------------------
 

@@ -76,7 +76,7 @@ export async function fetchSurroundingPrices(lat: number, lng: number, baseRate:
 }
 
 export async function estimateValuation(property: PropertyInput): Promise<ValuationResult> {
-  const res = await fetch(`${API_BASE}/valuation/estimate`, {
+  const res = await fetch(`${API_BASE}/valuation/estimate-legacy`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(property),

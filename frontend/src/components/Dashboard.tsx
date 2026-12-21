@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ValuationResult } from '../types';
 import { parsePropertyChat } from '../api';
+import NegotiationPanel from './NegotiationPanel';
 import { Paperclip, X, ArrowRight, Printer, Check, FileText } from 'lucide-react';
 
 interface DashboardProps {
@@ -72,7 +73,7 @@ export const Dashboard: React.FC<DashboardProps> = () => {
   const handleCopySummary = () => {
     if (!valuation) return;
     const dual = formatDualCurrency(valuation.estimated_value_lakhs);
-    const summary = `ATLAS PROPERTY VALUATION\nLocation: ${valuation.property_summary.locality}, ${valuation.property_summary.district}\nEstimated Value: ${dual.full} (${dual.alt})\nRate: ₹${valuation.rate_per_sqft_carpet.toLocaleString()}/sq.ft\nCircle Rate: ₹${valuation.government_benchmark.ready_reckoner_rate_carpet.toLocaleString()}/sq.ft\nStamp Duty & Reg: ₹${valuation.government_benchmark.stamp_duty_estimate_lakhs.toFixed(2)} Lakhs`;
+    const summary = `ATLAS PROPERTY VALUATION\nLocation: ${valuation.property_summary.locality}, ${valuation.property_summary.district}\nEstimated Value: ${dual.full} (${dual.alt})\nRate: ₹${valuation.rate_per_sqft_carpet.toLocaleString()}/sq.ft\nCircle Rate: ${valuation.government_benchmark?.ready_reckoner_rate_carpet != null ? '₹' + valuation.government_benchmark.ready_reckoner_rate_carpet.toLocaleString() + '/sq.ft' : 'not published for this state'}\nStamp Duty & Reg: ${valuation.government_benchmark?.stamp_duty_estimate_lakhs != null ? '₹' + valuation.government_benchmark.stamp_duty_estimate_lakhs.toFixed(2) + ' Lakhs' : 'unavailable'}`;
     navigator.clipboard.writeText(summary);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -252,7 +253,7 @@ export const Dashboard: React.FC<DashboardProps> = () => {
                   <div className="flex items-center space-x-2">
                     <span className="w-2 h-2 rounded-full bg-[var(--ink)] flex-shrink-0" />
                     <span className="font-medium text-[var(--ink)]">
-                      Bank Verdict: {valuation.gemini_ai_layer?.appraisal_verdict || 'Institutional Parity Validated'}
+                      Confidence: {valuation.confidence?.label ?? valuation.confidence?.tier ?? 'assessed'}
                     </span>
                   </div>
                   <span className="text-xs font-mono text-[var(--ink-secondary)] uppercase tracking-wider">
@@ -303,6 +304,12 @@ export const Dashboard: React.FC<DashboardProps> = () => {
                   </div>
                 </div>
 
+                {/* 3b. Multi-agent negotiation range and pricing verdict */}
+                <NegotiationPanel
+                  verdict={(valuation as any).agentic_verdict}
+                  quotedLakhs={null}
+                />
+
                 {/* 4. Statutory Government Benchmark (Circle Rate) */}
                 <div>
                   <span className="text-[11px] font-mono uppercase tracking-widest text-[var(--ink-muted)] block mb-2.5">
@@ -312,23 +319,29 @@ export const Dashboard: React.FC<DashboardProps> = () => {
                     <div className="flex justify-between items-center">
                       <span className="text-[var(--ink-secondary)]">Ready Reckoner Circle Rate</span>
                       <span className="font-mono font-medium text-[var(--ink)]">
-                        ₹{valuation.government_benchmark.ready_reckoner_rate_carpet.toLocaleString()} / sq.ft
+                        {valuation.government_benchmark?.ready_reckoner_rate_carpet != null
+                          ? `₹${valuation.government_benchmark.ready_reckoner_rate_carpet.toLocaleString()} / sq.ft`
+                          : 'Not published for this state'}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center">
                       <span className="text-[var(--ink-secondary)]">Statutory Base Floor Value</span>
                       <span className="font-mono font-medium text-[var(--ink)]">
-                        {formatDualCurrency(valuation.government_benchmark.government_floor_value_lakhs).full}
+                        {valuation.government_benchmark?.government_floor_value_lakhs != null
+                          ? formatDualCurrency(valuation.government_benchmark.government_floor_value_lakhs).full
+                          : '—'}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center pt-2 border-t border-[var(--line)]">
                       <span className="text-[var(--ink-secondary)]">
-                        Stamp Duty & Registration ({valuation.government_benchmark.stamp_duty_pct}%)
+                        Stamp Duty & Registration{valuation.government_benchmark?.stamp_duty_pct != null ? ` (${valuation.government_benchmark.stamp_duty_pct}%)` : ''}
                       </span>
                       <span className="font-mono font-medium text-[var(--ink)]">
-                        {formatDualCurrency(valuation.government_benchmark.stamp_duty_estimate_lakhs).full}
+                        {valuation.government_benchmark?.stamp_duty_estimate_lakhs != null
+                          ? formatDualCurrency(valuation.government_benchmark.stamp_duty_estimate_lakhs).full
+                          : '—'}
                       </span>
                     </div>
                   </div>
@@ -341,7 +354,9 @@ export const Dashboard: React.FC<DashboardProps> = () => {
                       NEIGHBORHOOD CONTEXT
                     </span>
                     <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed font-sans bg-[var(--surface-elevated)] rounded-xl p-4 border border-[var(--line)]">
-                      {valuation.gemini_ai_layer.livability_summary}
+                      {valuation.gemini_ai_layer?.livability_summary
+                        ?? valuation.gemini_ai_layer?.note
+                        ?? 'Narrative commentary is disabled. See the negotiation panel for reasoned, cited analysis.'}
                     </p>
                   </div>
                 )}

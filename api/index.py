@@ -7,7 +7,12 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bac
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
-from main import app as fastapi_app
+# The engine moved. `main.py` holds the previous build, which trained on
+# synthetically generated rows; serving it would mean the deployed demo shows
+# numbers from the generator this project removed. The ATLAS app serves the
+# current engine and keeps the old response shape available at
+# /api/valuation/estimate-legacy so the frontend needs no rewrite.
+from atlas.serve.app import app as fastapi_app
 
 MIME_MAP = {
     ".js": "application/javascript",
