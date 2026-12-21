@@ -461,10 +461,24 @@ def build_gazetteer(
     # gazetteer still covers the bulk of the corpus.
     city_counts = corpus["city"].astype(str).value_counts()
     cities_needed = [c for c in city_counts.index if c in CITY_BBOX]
-    places = (fetch_place_nodes(cities_needed, force=force_fetch)
-              if fetch else
-              (json.loads(PLACES_CACHE.read_text(encoding="utf-8"))
-               if PLACES_CACHE.exists() else {}))
+    places: dict[str, list[dict[str, Any]]]
+    if fetch:
+        places = fetch_place_nodes(cities_needed, force=force_fetch)
+    elif PLACES_CACHE.exists():
+        places = json.loads(PLACES_CACHE.read_text(encoding="utf-8"))
+    else:
+        places = {}
+
+    # Guard against a poisoned cache. The Overpass-era implementation wrote an
+    # empty list per city whenever a query failed, and that file then survived
+    # on disk: later runs read it, every locality fell through to a city
+    # centroid, and usable coordinates silently collapsed from 84% to 4.5%
+    # with no error anywhere. An empty place list is never a legitimate
+    # result, so treat it as a cache miss and rebuild from the GeoNames dump.
+    if sum(len(v) for v in places.values()) == 0:
+        print("  [gazetteer] place cache empty or poisoned — rebuilding "
+              "from the GeoNames dump", flush=True)
+        places = fetch_place_nodes(cities_needed, force=True)
 
     gz = Gazetteer(places)
 
