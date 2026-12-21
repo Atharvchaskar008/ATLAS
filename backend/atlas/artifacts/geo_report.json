@@ -1,0 +1,135 @@
+{
+  "poi_counts_by_group": {
+    "rail": 8480,
+    "hotel": 4201,
+    "temple": 1540,
+    "airport": 202
+  },
+  "total_pois": 14423,
+  "groups_with_no_data": [],
+  "interpretation": "OpenStreetMap is crowd-sourced. A zero count means NOT MAPPED, which is not the same as NOT PRESENT. Features derived from a sparse group are reported as unknown rather than as zero.",
+  "satellite_imagery_note": "No raster imagery is ingested. 'builtup_intensity_proxy' and 'idx_green_proxy' are vector-derived substitutes for the NDBI and NDVI quantities that imagery is normally used to estimate. They are named as proxies throughout and must not be described as satellite-derived.",
+  "row_geo_precision": {
+    "locality": 18834,
+    "society": 15558,
+    "city": 6717,
+    "building": 715,
+    "unknown": 17
+  },
+  "poi_provenance": {
+    "geonames": {
+      "airport": 202,
+      "hotel": 4561,
+      "rail": 8486,
+      "temple": 1547
+    },
+    "overpass": {},
+    "overpass_used": false
+  },
+  "geo_columns": [
+    "geo_usable",
+    "dist_city_centre_km",
+    "dist_airport_km",
+    "access_airport",
+    "dist_hotel_km",
+    "access_hotel",
+    "dist_rail_km",
+    "access_rail",
+    "dist_temple_km",
+    "access_temple",
+    "n_airport_500m",
+    "n_airport_1500m",
+    "n_airport_3000m",
+    "n_hotel_500m",
+    "n_hotel_1500m",
+    "n_hotel_3000m",
+    "n_rail_500m",
+    "n_rail_1500m",
+    "n_rail_3000m",
+    "n_temple_500m",
+    "n_temple_1500m",
+    "n_temple_3000m"
+  ],
+  "gazetteer": {
+    "localities_resolved": 3450,
+    "osm_place_nodes_downloaded": 16907,
+    "cities_covered": 39,
+    "by_method": {
+      "city_centroid": 1774,
+      "corpus_seed": 816,
+      "exact": 352,
+      "nominatim": 212,
+      "trigram": 182,
+      "token_jaccard": 101,
+      "no_match": 13
+    },
+    "by_precision": {
+      "locality": 813,
+      "city": 1786,
+      "society": 829,
+      "building": 9,
+      "unknown": 13
+    },
+    "row_weighted_precision": {
+      "locality": 18834,
+      "society": 15554,
+      "city": 6717,
+      "building": 715,
+      "unknown": 21
+    },
+    "validation": {
+      "description": "Locality names from magicbricks_geo resolved blind, then compared against that source's own coordinates. These rows are held-out ground truth for geocoding only.",
+      "overall": {
+        "n": 1707,
+        "median_km": 6.884,
+        "mean_km": 11.193,
+        "p90_km": 20.88,
+        "share_within_2km": 0.2613,
+        "share_within_5km": 0.4259,
+        "share_beyond_10km": 0.3603
+      },
+      "by_method": {
+        "city_centroid": {
+          "n": 813,
+          "median_km": 10.069,
+          "mean_km": 15.832,
+          "p90_km": 19.614,
+          "share_within_2km": 0.0258,
+          "share_within_5km": 0.1624,
+          "share_beyond_10km": 0.5055
+        },
+        "trigram": {
+          "n": 238,
+          "median_km": 10.747,
+          "mean_km": 16.602,
+          "p90_km": 36.192,
+          "share_within_2km": 0.1387,
+          "share_within_5km": 0.2563,
+          "share_beyond_10km": 0.5084
+        },
+        "exact": {
+          "n": 529,
+          "median_km": 1.082,
+          "mean_km": 2.901,
+          "p90_km": 9.43,
+          "share_within_2km": 0.6503,
+          "share_within_5km": 0.8431,
+          "share_beyond_10km": 0.0907
+        },
+        "token_jaccard": {
+          "n": 127,
+          "median_km": 2.563,
+          "mean_km": 5.893,
+          "p90_km": 15.131,
+          "share_within_2km": 0.378,
+          "share_within_5km": 0.6929,
+          "share_beyond_10km": 0.2756
+        }
+      }
+    },
+    "thresholds": {
+      "token_jaccard": 0.6,
+      "trigram": 0.62
+    }
+  }
+}

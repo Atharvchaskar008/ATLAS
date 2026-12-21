@@ -1,0 +1,2923 @@
+{
+  "generated_at": "2026-12-21T05:56:52.405111+00:00",
+  "train_seconds": 209.9,
+  "corpus": {
+    "rows_total": 8000,
+    "rows_train": 5600,
+    "rows_calibration": 1199,
+    "rows_test": 1199,
+    "localities_total": 1661,
+    "cities": 47,
+    "states": 19
+  },
+  "validation_design": {
+    "split": "GroupKFold / grouped holdout on (city|locality)",
+    "why": "A locality appears in exactly one split, so the model cannot recall a locality's price level from training. This is the regime the deployed engine faces and it is strictly harder than a random row split.",
+    "fractions": {
+      "train": 0.7,
+      "calibration": 0.15,
+      "test": 0.15
+    }
+  },
+  "headline_metrics": {
+    "label": "grouped_holdout",
+    "n": 1199,
+    "mdape": 26.669,
+    "mape": 40.877,
+    "pe10": 19.6,
+    "pe20": 38.37,
+    "pe05": 9.84,
+    "fsd": 0.6285,
+    "median_signed_pe": -1.323,
+    "median_ratio": 0.9868,
+    "mean_ratio": 1.1007,
+    "cod": 41.407,
+    "prd": 1.3716,
+    "prb": -0.23863,
+    "prb_r_squared": 0.1159,
+    "rmse": 9899733.5,
+    "mae": 4634731.3,
+    "r2_on_price": 0.2781,
+    "r2_on_log_price": 0.4633,
+    "iaao_compliance": {
+      "appraisal_level": {
+        "value": 0.9868,
+        "acceptable_range": [
+          0.9,
+          1.1
+        ],
+        "pass": true,
+        "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+      },
+      "uniformity_cod": {
+        "value": 41.4071,
+        "acceptable_range": [
+          5.0,
+          15.0
+        ],
+        "pass": false,
+        "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+      },
+      "vertical_equity_prd": {
+        "value": 1.3716,
+        "acceptable_range": [
+          0.98,
+          1.03
+        ],
+        "pass": false,
+        "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+      },
+      "vertical_equity_prb": {
+        "value": -0.2386,
+        "acceptable_range": [
+          -0.05,
+          0.05
+        ],
+        "pass": false,
+        "note": "PRB is the change in ratio per doubling of value."
+      },
+      "summary": {
+        "passed": 1,
+        "total": 4,
+        "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+      }
+    },
+    "metric_notes": {
+      "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+      "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+    }
+  },
+  "baselines": {
+    "baseline_global_median": {
+      "label": "baseline_global_median",
+      "n": 1199,
+      "mdape": 34.54,
+      "mape": 46.594,
+      "pe10": 15.35,
+      "pe20": 30.94,
+      "pe05": 7.34,
+      "fsd": 0.72,
+      "median_signed_pe": -3.399,
+      "median_ratio": 0.966,
+      "mean_ratio": 1.0566,
+      "cod": 48.128,
+      "prd": 1.5086,
+      "prb": -0.32012,
+      "prb_r_squared": 0.1384,
+      "rmse": 11153994.6,
+      "mae": 5520246.9,
+      "r2_on_price": 0.0835,
+      "r2_on_log_price": 0.1925,
+      "iaao_compliance": {
+        "appraisal_level": {
+          "value": 0.966,
+          "acceptable_range": [
+            0.9,
+            1.1
+          ],
+          "pass": true,
+          "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+        },
+        "uniformity_cod": {
+          "value": 48.1276,
+          "acceptable_range": [
+            5.0,
+            15.0
+          ],
+          "pass": false,
+          "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+        },
+        "vertical_equity_prd": {
+          "value": 1.5086,
+          "acceptable_range": [
+            0.98,
+            1.03
+          ],
+          "pass": false,
+          "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+        },
+        "vertical_equity_prb": {
+          "value": -0.3201,
+          "acceptable_range": [
+            -0.05,
+            0.05
+          ],
+          "pass": false,
+          "note": "PRB is the change in ratio per doubling of value."
+        },
+        "summary": {
+          "passed": 1,
+          "total": 4,
+          "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+        }
+      },
+      "metric_notes": {
+        "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+        "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+      }
+    },
+    "baseline_city_median": {
+      "label": "baseline_city_median",
+      "n": 1199,
+      "mdape": 31.857,
+      "mape": 43.875,
+      "pe10": 17.51,
+      "pe20": 34.53,
+      "pe05": 9.51,
+      "fsd": 0.7134,
+      "median_signed_pe": -4.229,
+      "median_ratio": 0.9577,
+      "mean_ratio": 1.0604,
+      "cod": 45.645,
+      "prd": 1.4492,
+      "prb": -0.2593,
+      "prb_r_squared": 0.0997,
+      "rmse": 10768013.1,
+      "mae": 5234591.8,
+      "r2_on_price": 0.1459,
+      "r2_on_log_price": 0.3426,
+      "iaao_compliance": {
+        "appraisal_level": {
+          "value": 0.9577,
+          "acceptable_range": [
+            0.9,
+            1.1
+          ],
+          "pass": true,
+          "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+        },
+        "uniformity_cod": {
+          "value": 45.6445,
+          "acceptable_range": [
+            5.0,
+            15.0
+          ],
+          "pass": false,
+          "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+        },
+        "vertical_equity_prd": {
+          "value": 1.4492,
+          "acceptable_range": [
+            0.98,
+            1.03
+          ],
+          "pass": false,
+          "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+        },
+        "vertical_equity_prb": {
+          "value": -0.2593,
+          "acceptable_range": [
+            -0.05,
+            0.05
+          ],
+          "pass": false,
+          "note": "PRB is the change in ratio per doubling of value."
+        },
+        "summary": {
+          "passed": 1,
+          "total": 4,
+          "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+        }
+      },
+      "metric_notes": {
+        "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+        "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+      }
+    },
+    "baseline_locality_median": {
+      "label": "baseline_locality_median",
+      "n": 1199,
+      "mdape": 31.857,
+      "mape": 43.875,
+      "pe10": 17.51,
+      "pe20": 34.53,
+      "pe05": 9.51,
+      "fsd": 0.7134,
+      "median_signed_pe": -4.229,
+      "median_ratio": 0.9577,
+      "mean_ratio": 1.0604,
+      "cod": 45.645,
+      "prd": 1.4492,
+      "prb": -0.2593,
+      "prb_r_squared": 0.0997,
+      "rmse": 10768013.1,
+      "mae": 5234591.8,
+      "r2_on_price": 0.1459,
+      "r2_on_log_price": 0.3426,
+      "iaao_compliance": {
+        "appraisal_level": {
+          "value": 0.9577,
+          "acceptable_range": [
+            0.9,
+            1.1
+          ],
+          "pass": true,
+          "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+        },
+        "uniformity_cod": {
+          "value": 45.6445,
+          "acceptable_range": [
+            5.0,
+            15.0
+          ],
+          "pass": false,
+          "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+        },
+        "vertical_equity_prd": {
+          "value": 1.4492,
+          "acceptable_range": [
+            0.98,
+            1.03
+          ],
+          "pass": false,
+          "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+        },
+        "vertical_equity_prb": {
+          "value": -0.2593,
+          "acceptable_range": [
+            -0.05,
+            0.05
+          ],
+          "pass": false,
+          "note": "PRB is the change in ratio per doubling of value."
+        },
+        "summary": {
+          "passed": 1,
+          "total": 4,
+          "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+        }
+      },
+      "metric_notes": {
+        "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+        "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+      }
+    }
+  },
+  "uplift_vs_best_baseline": {
+    "best_baseline": "baseline_city_median",
+    "baseline_mdape": 31.857,
+    "model_mdape": 26.669,
+    "absolute_improvement_pp": 5.188,
+    "relative_improvement_pct": 16.29,
+    "verdict": "model earns its complexity"
+  },
+  "random_split_contrast": null,
+  "leakage_gap_note": "Difference between random-split and grouped-split MdAPE. This is how much accuracy a randomly-validated housing model borrows from memorising locality price levels. Reported because most published housing-ML results quote only the random number.",
+  "intervals": {
+    "conformalised": {
+      "label": "conformalised",
+      "n": 1199,
+      "target_coverage": 0.9,
+      "empirical_coverage": 0.9366,
+      "coverage_gap": 0.0366,
+      "mean_width": 25278858.1,
+      "median_width": 20287104.2,
+      "median_relative_width": 2.1474,
+      "mean_interval_score": 35434289.7,
+      "below_lower_share": 0.0209,
+      "above_upper_share": 0.0425,
+      "verdict": "over-covered (intervals wider than necessary)"
+    },
+    "nominal_quantile_only": {
+      "label": "nominal_quantile_only",
+      "n": 1199,
+      "target_coverage": 0.9,
+      "empirical_coverage": 0.8549,
+      "coverage_gap": -0.0451,
+      "mean_width": 18256801.4,
+      "median_width": 12897197.2,
+      "median_relative_width": 1.5015,
+      "mean_interval_score": 35338793.3,
+      "below_lower_share": 0.0726,
+      "above_upper_share": 0.0726,
+      "verdict": "UNDER-COVERED \u2014 interval understates true uncertainty"
+    },
+    "method": "Conformalised Quantile Regression, Mondrian-stratified on city x predicted price tercile",
+    "guarantee": "Under exchangeability, marginal coverage >= 90%, finite-sample and distribution-free.",
+    "coverage_by_city": {
+      "Ahmedabad": {
+        "n": 7,
+        "note": "below min_n=20"
+      },
+      "Aurangabad": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Bangalore": {
+        "n": 521,
+        "coverage": 0.9463,
+        "gap_vs_target": 0.0463,
+        "median_relative_width": 1.6878
+      },
+      "Bhiwandi": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Bhopal": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Bhubaneswar": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Chandigarh": {
+        "n": 4,
+        "note": "below min_n=20"
+      },
+      "Chennai": {
+        "n": 124,
+        "coverage": 0.9677,
+        "gap_vs_target": 0.0677,
+        "median_relative_width": 3.056
+      },
+      "Coimbatore": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Dehradun": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Delhi": {
+        "n": 115,
+        "coverage": 0.913,
+        "gap_vs_target": 0.013,
+        "median_relative_width": 3.1935
+      },
+      "Faridabad": {
+        "n": 4,
+        "note": "below min_n=20"
+      },
+      "Ghaziabad": {
+        "n": 3,
+        "note": "below min_n=20"
+      },
+      "Greater Noida": {
+        "n": 3,
+        "note": "below min_n=20"
+      },
+      "Gurgaon": {
+        "n": 8,
+        "note": "below min_n=20"
+      },
+      "Haridwar": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Hyderabad": {
+        "n": 66,
+        "coverage": 0.9848,
+        "gap_vs_target": 0.0848,
+        "median_relative_width": 1.6106
+      },
+      "Indore": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Jaipur": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Kolkata": {
+        "n": 155,
+        "coverage": 0.9419,
+        "gap_vs_target": 0.0419,
+        "median_relative_width": 4.8174
+      },
+      "Lucknow": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Mumbai": {
+        "n": 133,
+        "coverage": 0.8797,
+        "gap_vs_target": -0.0203,
+        "median_relative_width": 2.4997
+      },
+      "Nashik": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Navi Mumbai": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "New Delhi": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Noida": {
+        "n": 4,
+        "note": "below min_n=20"
+      },
+      "Patna": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Pune": {
+        "n": 16,
+        "note": "below min_n=20"
+      },
+      "Ranchi": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Thane": {
+        "n": 8,
+        "note": "below min_n=20"
+      },
+      "Trivandrum": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Vadodara": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "Vapi": {
+        "n": 1,
+        "note": "below min_n=20"
+      },
+      "Visakhapatnam": {
+        "n": 2,
+        "note": "below min_n=20"
+      },
+      "_summary": {
+        "target": 0.9,
+        "worst_group": "Mumbai",
+        "worst_coverage": 0.8797,
+        "groups_below_target_minus_5pp": []
+      }
+    },
+    "calibration": {
+      "alpha": 0.1,
+      "target_coverage": 0.9,
+      "pooled_q_adjust": 0.141195,
+      "n_calibration": 1199,
+      "scores_summary": {
+        "median": -0.334647,
+        "share_outside_nominal": 0.1735
+      },
+      "n_strata": 53,
+      "strata": {
+        "Ahmedabad|high": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Ahmedabad|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Ahmedabad|mid": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Aurangabad|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Bangalore|high": {
+          "n": 126,
+          "q_adjust": 0.132288,
+          "fallback": false,
+          "share_outside_nominal": 0.1667
+        },
+        "Bangalore|low": {
+          "n": 229,
+          "q_adjust": 0.126327,
+          "fallback": false,
+          "share_outside_nominal": 0.1703
+        },
+        "Bangalore|mid": {
+          "n": 232,
+          "q_adjust": 0.249201,
+          "fallback": false,
+          "share_outside_nominal": 0.194
+        },
+        "Bhopal|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Bhubaneswar|mid": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Bokaro Steel City|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Chandigarh|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Chennai|high": {
+          "n": 10,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=10 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Chennai|low": {
+          "n": 54,
+          "q_adjust": 0.487182,
+          "fallback": false,
+          "share_outside_nominal": 0.2407
+        },
+        "Chennai|mid": {
+          "n": 52,
+          "q_adjust": 0.86568,
+          "fallback": false,
+          "share_outside_nominal": 0.2115
+        },
+        "Coimbatore|high": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Coimbatore|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Delhi|high": {
+          "n": 76,
+          "q_adjust": 0.244515,
+          "fallback": false,
+          "share_outside_nominal": 0.1579
+        },
+        "Delhi|low": {
+          "n": 9,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=9 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Delhi|mid": {
+          "n": 42,
+          "q_adjust": 0.060037,
+          "fallback": false,
+          "share_outside_nominal": 0.119
+        },
+        "Faridabad|high": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Faridabad|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Gandhinagar|low": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Gandhinagar|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Ghaziabad|low": {
+          "n": 5,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=5 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Ghaziabad|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Greater Noida|high": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Greater Noida|mid": {
+          "n": 4,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=4 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Gurgaon|high": {
+          "n": 4,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=4 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Hyderabad|high": {
+          "n": 3,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=3 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Hyderabad|low": {
+          "n": 27,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=27 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Hyderabad|mid": {
+          "n": 12,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=12 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Indore|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Jaipur|low": {
+          "n": 4,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=4 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Jaipur|mid": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Kochi|high": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Kolkata|low": {
+          "n": 56,
+          "q_adjust": 0.3588,
+          "fallback": false,
+          "share_outside_nominal": 0.3214
+        },
+        "Kolkata|mid": {
+          "n": 32,
+          "q_adjust": 0.559784,
+          "fallback": false,
+          "share_outside_nominal": 0.1562
+        },
+        "Lucknow|mid": {
+          "n": 3,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=3 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Mumbai|high": {
+          "n": 154,
+          "q_adjust": 0.183011,
+          "fallback": false,
+          "share_outside_nominal": 0.1558
+        },
+        "Mumbai|low": {
+          "n": 5,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=5 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Mumbai|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Mysore|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Navi Mumbai|high": {
+          "n": 4,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=4 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Noida|high": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Noida|mid": {
+          "n": 6,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=6 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Pune|high": {
+          "n": 8,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=8 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Raipur|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Surat|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Thane|high": {
+          "n": 6,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=6 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Trivandrum|low": {
+          "n": 2,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=2 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Vadodara|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Varanasi|low": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        },
+        "Vijayawada|mid": {
+          "n": 1,
+          "q_adjust": 0.141195,
+          "fallback": true,
+          "reason": "n=1 < 30 required for a 90% conditional guarantee; using pooled adjustment (marginal coverage only)"
+        }
+      }
+    }
+  },
+  "slices": {
+    "city": {
+      "Bangalore": {
+        "label": "city=Bangalore",
+        "n": 521,
+        "mdape": 23.636,
+        "mape": 34.092,
+        "pe10": 18.81,
+        "pe20": 42.8,
+        "pe05": 10.17,
+        "fsd": 0.4926,
+        "median_signed_pe": 1.024,
+        "median_ratio": 1.0102,
+        "mean_ratio": 1.0825,
+        "cod": 33.742,
+        "prd": 1.2123,
+        "prb": -0.11606,
+        "prb_r_squared": 0.0479,
+        "rmse": 7367309.2,
+        "mae": 3930405.5,
+        "r2_on_price": 0.526,
+        "r2_on_log_price": 0.6383,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0102,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 33.742,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.2123,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.1161,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Kolkata": {
+        "label": "city=Kolkata",
+        "n": 155,
+        "mdape": 37.491,
+        "mape": 47.631,
+        "pe10": 18.06,
+        "pe20": 29.68,
+        "pe05": 8.39,
+        "fsd": 0.5823,
+        "median_signed_pe": 4.56,
+        "median_ratio": 1.0456,
+        "mean_ratio": 1.1538,
+        "cod": 45.276,
+        "prd": 1.6518,
+        "prb": -0.64478,
+        "prb_r_squared": 0.52,
+        "rmse": 10108918.7,
+        "mae": 4072913.2,
+        "r2_on_price": -0.0592,
+        "r2_on_log_price": 0.0004,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0456,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 45.2764,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.6518,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.6448,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Mumbai": {
+        "label": "city=Mumbai",
+        "n": 133,
+        "mdape": 44.876,
+        "mape": 60.7,
+        "pe10": 13.53,
+        "pe20": 24.81,
+        "pe05": 3.76,
+        "fsd": 1.1245,
+        "median_signed_pe": -18.725,
+        "median_ratio": 0.8128,
+        "mean_ratio": 1.0555,
+        "cod": 70.788,
+        "prd": 1.7429,
+        "prb": -0.78243,
+        "prb_r_squared": 0.2689,
+        "rmse": 18166379.3,
+        "mae": 10144466.7,
+        "r2_on_price": -0.1281,
+        "r2_on_log_price": -0.0066,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.8128,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": false,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 70.7877,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.7429,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.7824,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 0,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Delhi": {
+        "label": "city=Delhi",
+        "n": 115,
+        "mdape": 32.658,
+        "mape": 51.889,
+        "pe10": 19.13,
+        "pe20": 33.91,
+        "pe05": 11.3,
+        "fsd": 0.858,
+        "median_signed_pe": -1.719,
+        "median_ratio": 0.9828,
+        "mean_ratio": 1.1884,
+        "cod": 52.766,
+        "prd": 1.5149,
+        "prb": -0.34743,
+        "prb_r_squared": 0.1293,
+        "rmse": 11596457.5,
+        "mae": 5162741.9,
+        "r2_on_price": 0.1194,
+        "r2_on_log_price": 0.3743,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9828,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 52.766,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.5149,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3474,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Chennai": {
+        "label": "city=Chennai",
+        "n": 124,
+        "mdape": 24.114,
+        "mape": 37.363,
+        "pe10": 29.03,
+        "pe20": 43.55,
+        "pe05": 13.71,
+        "fsd": 0.5578,
+        "median_signed_pe": -4.578,
+        "median_ratio": 0.9542,
+        "mean_ratio": 1.0124,
+        "cod": 38.733,
+        "prd": 1.475,
+        "prb": -0.39706,
+        "prb_r_squared": 0.3099,
+        "rmse": 9808664.1,
+        "mae": 4473762.4,
+        "r2_on_price": 0.1461,
+        "r2_on_log_price": 0.3046,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9542,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 38.7329,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.475,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3971,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Hyderabad": {
+        "label": "city=Hyderabad",
+        "n": 66,
+        "mdape": 21.614,
+        "mape": 33.36,
+        "pe10": 30.3,
+        "pe20": 46.97,
+        "pe05": 16.67,
+        "fsd": 0.6526,
+        "median_signed_pe": 2.251,
+        "median_ratio": 1.0225,
+        "mean_ratio": 1.1556,
+        "cod": 32.569,
+        "prd": 1.2116,
+        "prb": -0.14936,
+        "prb_r_squared": 0.0374,
+        "rmse": 3986808.5,
+        "mae": 2549282.4,
+        "r2_on_price": 0.7641,
+        "r2_on_log_price": 0.6681,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0225,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 32.5694,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.2116,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.1494,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "Greater Noida": {
+        "n": 3,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Bhiwandi": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Dehradun": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Pune": {
+        "n": 16,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Ahmedabad": {
+        "n": 7,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Thane": {
+        "n": 8,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Faridabad": {
+        "n": 4,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Trivandrum": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Navi Mumbai": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Gurgaon": {
+        "n": 8,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Lucknow": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Ghaziabad": {
+        "n": 3,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Ranchi": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Jaipur": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "New Delhi": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Nashik": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Noida": {
+        "n": 4,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Vadodara": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Visakhapatnam": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Bhopal": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Coimbatore": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Chandigarh": {
+        "n": 4,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Indore": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Patna": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Bhubaneswar": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Aurangabad": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Haridwar": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "Vapi": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      }
+    },
+    "price_quartile": {
+      "q4_dearest": {
+        "label": "price_quartile=q4_dearest",
+        "n": 300,
+        "mdape": 38.651,
+        "mape": 41.16,
+        "pe10": 9.67,
+        "pe20": 25.0,
+        "pe05": 5.67,
+        "fsd": 0.5592,
+        "median_signed_pe": -35.898,
+        "median_ratio": 0.641,
+        "mean_ratio": 0.671,
+        "cod": 42.332,
+        "prd": 1.1515,
+        "prb": 0.15164,
+        "prb_r_squared": 0.0236,
+        "rmse": 19048166.5,
+        "mae": 12301636.9,
+        "r2_on_price": -0.5763,
+        "r2_on_log_price": -2.4763,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.641,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": false,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 42.3319,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.1515,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": 0.1516,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 0,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "q2": {
+        "label": "price_quartile=q2",
+        "n": 302,
+        "mdape": 16.064,
+        "mape": 25.389,
+        "pe10": 35.76,
+        "pe20": 60.26,
+        "pe05": 15.89,
+        "fsd": 0.3697,
+        "median_signed_pe": 4.848,
+        "median_ratio": 1.0485,
+        "mean_ratio": 1.1333,
+        "cod": 23.868,
+        "prd": 1.005,
+        "prb": 1.02075,
+        "prb_r_squared": 0.5593,
+        "rmse": 2406697.9,
+        "mae": 1459126.5,
+        "r2_on_price": -9.7376,
+        "r2_on_log_price": -4.3852,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0485,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 23.868,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.005,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": true,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": 1.0208,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 2,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "q3": {
+        "label": "price_quartile=q3",
+        "n": 290,
+        "mdape": 22.251,
+        "mape": 28.216,
+        "pe10": 21.72,
+        "pe20": 44.83,
+        "pe05": 11.38,
+        "fsd": 0.4477,
+        "median_signed_pe": -15.212,
+        "median_ratio": 0.8479,
+        "mean_ratio": 0.9302,
+        "cod": 29.661,
+        "prd": 1.0072,
+        "prb": 0.85805,
+        "prb_r_squared": 0.4711,
+        "rmse": 3820576.8,
+        "mae": 2728164.1,
+        "r2_on_price": -3.5114,
+        "r2_on_log_price": -3.4768,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.8479,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": false,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 29.6609,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.0072,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": true,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": 0.858,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "q1_cheapest": {
+        "label": "price_quartile=q1_cheapest",
+        "n": 307,
+        "mdape": 46.174,
+        "mape": 67.795,
+        "pe10": 11.4,
+        "pe20": 23.78,
+        "pe05": 6.51,
+        "fsd": 0.5238,
+        "median_signed_pe": 45.937,
+        "median_ratio": 1.4594,
+        "mean_ratio": 1.6497,
+        "cod": 33.52,
+        "prd": 1.0453,
+        "prb": 0.68487,
+        "prb_r_squared": 0.1989,
+        "rmse": 2952143.8,
+        "mae": 2067517.8,
+        "r2_on_price": -14.7208,
+        "r2_on_log_price": -4.6254,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.4594,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": false,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 33.5196,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.0453,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": 0.6849,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 0,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      }
+    },
+    "bedrooms": {
+      "3": {
+        "label": "bedrooms=3",
+        "n": 441,
+        "mdape": 25.591,
+        "mape": 40.398,
+        "pe10": 19.27,
+        "pe20": 38.55,
+        "pe05": 10.88,
+        "fsd": 0.6258,
+        "median_signed_pe": -1.719,
+        "median_ratio": 0.9828,
+        "mean_ratio": 1.1028,
+        "cod": 41.081,
+        "prd": 1.324,
+        "prb": -0.35853,
+        "prb_r_squared": 0.1866,
+        "rmse": 8461200.3,
+        "mae": 4482040.2,
+        "r2_on_price": 0.2477,
+        "r2_on_log_price": 0.3914,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9828,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 41.0811,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.324,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3585,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "2": {
+        "label": "bedrooms=2",
+        "n": 516,
+        "mdape": 24.64,
+        "mape": 36.912,
+        "pe10": 23.26,
+        "pe20": 42.64,
+        "pe05": 10.85,
+        "fsd": 0.5618,
+        "median_signed_pe": -0.256,
+        "median_ratio": 0.9974,
+        "mean_ratio": 1.0807,
+        "cod": 37.007,
+        "prd": 1.429,
+        "prb": -0.39109,
+        "prb_r_squared": 0.2267,
+        "rmse": 9654873.0,
+        "mae": 3600240.5,
+        "r2_on_price": 0.0871,
+        "r2_on_log_price": 0.2793,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9974,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 37.0069,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.429,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3911,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "4": {
+        "label": "bedrooms=4",
+        "n": 98,
+        "mdape": 27.992,
+        "mape": 44.592,
+        "pe10": 14.29,
+        "pe20": 33.67,
+        "pe05": 7.14,
+        "fsd": 0.8259,
+        "median_signed_pe": -12.256,
+        "median_ratio": 0.8774,
+        "mean_ratio": 1.0627,
+        "cod": 48.79,
+        "prd": 1.3718,
+        "prb": -0.43508,
+        "prb_r_squared": 0.2168,
+        "rmse": 15015690.8,
+        "mae": 9126437.9,
+        "r2_on_price": 0.2802,
+        "r2_on_log_price": 0.4807,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.8774,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": false,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 48.7896,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.3718,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.4351,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 0,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "1": {
+        "label": "bedrooms=1",
+        "n": 108,
+        "mdape": 36.349,
+        "mape": 48.569,
+        "pe10": 13.89,
+        "pe20": 25.93,
+        "pe05": 5.56,
+        "fsd": 0.657,
+        "median_signed_pe": -2.164,
+        "median_ratio": 0.9784,
+        "mean_ratio": 1.0811,
+        "cod": 49.608,
+        "prd": 1.6533,
+        "prb": -0.32983,
+        "prb_r_squared": 0.1897,
+        "rmse": 9490356.9,
+        "mae": 4486321.4,
+        "r2_on_price": 0.0168,
+        "r2_on_log_price": 0.2696,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9784,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 49.6085,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.6533,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3298,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "5": {
+        "n": 22,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "10": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "7": {
+        "n": 4,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "6": {
+        "n": 5,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "11": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "9": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      },
+      "8": {
+        "n": 1,
+        "note": "below min_n=30; metrics withheld"
+      }
+    },
+    "geo_precision": {
+      "locality": {
+        "label": "geo_precision=locality",
+        "n": 393,
+        "mdape": 29.759,
+        "mape": 43.821,
+        "pe10": 20.36,
+        "pe20": 36.13,
+        "pe05": 10.18,
+        "fsd": 0.6817,
+        "median_signed_pe": -5.507,
+        "median_ratio": 0.9449,
+        "mean_ratio": 1.076,
+        "cod": 46.044,
+        "prd": 1.4752,
+        "prb": -0.3098,
+        "prb_r_squared": 0.1712,
+        "rmse": 11616774.4,
+        "mae": 5573187.2,
+        "r2_on_price": 0.2266,
+        "r2_on_log_price": 0.4449,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 0.9449,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 46.0438,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.4752,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.3098,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "city": {
+        "label": "geo_precision=city",
+        "n": 707,
+        "mdape": 25.964,
+        "mape": 40.258,
+        "pe10": 19.66,
+        "pe20": 39.32,
+        "pe05": 10.04,
+        "fsd": 0.6263,
+        "median_signed_pe": 0.424,
+        "median_ratio": 1.0042,
+        "mean_ratio": 1.1141,
+        "cod": 40.085,
+        "prd": 1.338,
+        "prb": -0.2107,
+        "prb_r_squared": 0.0907,
+        "rmse": 9396634.3,
+        "mae": 4363861.6,
+        "r2_on_price": 0.2811,
+        "r2_on_log_price": 0.4508,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0042,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 40.0852,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.338,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.2107,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "society": {
+        "label": "geo_precision=society",
+        "n": 97,
+        "mdape": 23.266,
+        "mape": 32.491,
+        "pe10": 16.49,
+        "pe20": 41.24,
+        "pe05": 7.22,
+        "fsd": 0.3975,
+        "median_signed_pe": 5.42,
+        "median_ratio": 1.0542,
+        "mean_ratio": 1.0995,
+        "cod": 30.478,
+        "prd": 1.1829,
+        "prb": -0.15522,
+        "prb_r_squared": 0.1088,
+        "rmse": 4465976.5,
+        "mae": 2748032.3,
+        "r2_on_price": 0.705,
+        "r2_on_log_price": 0.6895,
+        "iaao_compliance": {
+          "appraisal_level": {
+            "value": 1.0542,
+            "acceptable_range": [
+              0.9,
+              1.1
+            ],
+            "pass": true,
+            "note": "Median ratio. Outside this band the model is systematically over- or under-valuing."
+          },
+          "uniformity_cod": {
+            "value": 30.4778,
+            "acceptable_range": [
+              5.0,
+              15.0
+            ],
+            "pass": false,
+            "note": "COD <=15 is the IAAO range for newer/homogeneous residential; <=20 is allowed for older or heterogeneous stock. Note our corpus is listing asks, which carry negotiation noise a registered-deed corpus would not."
+          },
+          "vertical_equity_prd": {
+            "value": 1.1829,
+            "acceptable_range": [
+              0.98,
+              1.03
+            ],
+            "pass": false,
+            "note": "PRD >1.03 indicates regressivity (cheap stock over-valued)."
+          },
+          "vertical_equity_prb": {
+            "value": -0.1552,
+            "acceptable_range": [
+              -0.05,
+              0.05
+            ],
+            "pass": false,
+            "note": "PRB is the change in ratio per doubling of value."
+          },
+          "summary": {
+            "passed": 1,
+            "total": 4,
+            "standard": "IAAO Standard on Ratio Studies / Standard on AVMs"
+          }
+        },
+        "metric_notes": {
+          "r2_on_price": "Reported because it is conventional, not because it is informative: on absolute price it is dominated by floor area. Judge this model on MdAPE, PE10 and COD.",
+          "fsd": "Forecast standard deviation \u2014 dispersion of the sales ratio."
+        }
+      },
+      "unknown": {
+        "n": 2,
+        "note": "below min_n=30; metrics withheld"
+      }
+    }
+  },
+  "model": {
+    "base_learners": [
+      {
+        "name": "lightgbm",
+        "stack_weight": 0.0496,
+        "best_iteration": 60,
+        "excluded_by_stack": false
+      },
+      {
+        "name": "catboost",
+        "stack_weight": 0.7379,
+        "best_iteration": 209,
+        "excluded_by_stack": false
+      },
+      {
+        "name": "embedding_net",
+        "stack_weight": 0.2126,
+        "best_iteration": null,
+        "excluded_by_stack": false
+      }
+    ],
+    "stacking": {
+      "method": "non-negative least squares on out-of-fold predictions",
+      "why_nonnegative": "negative weights let the blend extrapolate beyond every base model, which validates well and misbehaves in production; w>=0 keeps it inside their convex hull",
+      "weights": {
+        "lightgbm": 0.04959176626421382,
+        "catboost": 0.737854037237274,
+        "embedding_net": 0.21255419649851212
+      }
+    },
+    "quantile_heads": [
+      0.05,
+      0.5,
+      0.95
+    ],
+    "n_features": 38,
+    "categorical_features": [
+      "property_class",
+      "furnishing",
+      "city",
+      "state"
+    ],
+    "availability": {
+      "lightgbm": true,
+      "catboost": true,
+      "torch": true
+    }
+  },
+  "features": {
+    "n_features": 38,
+    "columns": [
+      "bedrooms",
+      "bathrooms",
+      "area_reported",
+      "floor",
+      "total_floors",
+      "age_years",
+      "parking_count",
+      "amenity_count",
+      "amenity_luxury_score",
+      "amenity_security_score",
+      "amenity_lifestyle_score",
+      "amenity_convenience_score",
+      "is_resale",
+      "is_ready",
+      "log_area",
+      "area_per_bed",
+      "log_area_per_bed",
+      "bath_per_bed",
+      "floor_ratio",
+      "is_ground_floor",
+      "is_top_floor",
+      "is_highrise",
+      "is_compact",
+      "is_large",
+      "geo_enc_state",
+      "geo_support_state",
+      "geo_log_support_state",
+      "geo_enc_city",
+      "geo_support_city",
+      "geo_log_support_city",
+      "geo_enc_locality",
+      "geo_support_locality",
+      "geo_log_support_locality",
+      "geo_fallback_depth",
+      "property_class",
+      "furnishing",
+      "city",
+      "state"
+    ],
+    "categorical_columns": [
+      "property_class",
+      "furnishing",
+      "city",
+      "state"
+    ],
+    "category_levels": {
+      "property_class": [
+        "residential_apartment",
+        "residential_independent_house",
+        "residential_studio",
+        "residential_villa"
+      ],
+      "furnishing": [
+        "Fully Furnished",
+        "Semi-Furnished",
+        "Unfurnished",
+        "unknown"
+      ],
+      "city": [
+        "Ahmedabad",
+        "Allahabad",
+        "Aurangabad",
+        "Bangalore",
+        "Bhopal",
+        "Bhubaneswar",
+        "Chennai",
+        "Coimbatore",
+        "Delhi",
+        "Greater Noida",
+        "Gurgaon",
+        "Haridwar",
+        "Hyderabad",
+        "Indore",
+        "Jaipur",
+        "Jamshedpur",
+        "Kochi",
+        "Kolkata",
+        "Lucknow",
+        "Mumbai",
+        "Nagpur",
+        "Navi Mumbai",
+        "New Delhi",
+        "Noida",
+        "Pune",
+        "Ranchi",
+        "Thane",
+        "Thrissur",
+        "Vadodara",
+        "Vapi",
+        "Vijayawada",
+        "Vrindavan"
+      ],
+      "state": [
+        "Andhra Pradesh",
+        "Delhi",
+        "Gujarat",
+        "Haryana",
+        "Jharkhand",
+        "Karnataka",
+        "Kerala",
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Odisha",
+        "Rajasthan",
+        "Tamil Nadu",
+        "Telangana",
+        "Uttar Pradesh",
+        "Uttarakhand",
+        "West Bengal"
+      ]
+    },
+    "n_geo_features": 0,
+    "notes": {
+      "target": "log(price per reported sqft)",
+      "locality_encoding": "hierarchical empirical-Bayes, fitted out of fold so no row contributes to its own encoding",
+      "categoricals": "native pandas category dtype; LightGBM and CatBoost split on these directly rather than via one-hot",
+      "missing_values": "left as NaN. Gradient-boosted trees learn a default direction per split, which is strictly more informative than imputing a mean and pretending the value was known."
+    }
+  },
+  "feature_importance_top30": [
+    {
+      "feature": "geo_enc_state",
+      "gain": 3606.0,
+      "gain_share": 0.32917,
+      "splits": 573
+    },
+    {
+      "feature": "area_per_bed",
+      "gain": 1526.15,
+      "gain_share": 0.13931,
+      "splits": 1345
+    },
+    {
+      "feature": "area_reported",
+      "gain": 1398.81,
+      "gain_share": 0.12769,
+      "splits": 1183
+    },
+    {
+      "feature": "geo_enc_city",
+      "gain": 878.83,
+      "gain_share": 0.08022,
+      "splits": 131
+    },
+    {
+      "feature": "bathrooms",
+      "gain": 730.54,
+      "gain_share": 0.06669,
+      "splits": 119
+    },
+    {
+      "feature": "log_area",
+      "gain": 605.98,
+      "gain_share": 0.05532,
+      "splits": 491
+    },
+    {
+      "feature": "geo_support_state",
+      "gain": 299.21,
+      "gain_share": 0.02731,
+      "splits": 358
+    },
+    {
+      "feature": "geo_enc_locality",
+      "gain": 273.28,
+      "gain_share": 0.02495,
+      "splits": 32
+    },
+    {
+      "feature": "city",
+      "gain": 228.55,
+      "gain_share": 0.02086,
+      "splits": 31
+    },
+    {
+      "feature": "bedrooms",
+      "gain": 212.4,
+      "gain_share": 0.01939,
+      "splits": 84
+    },
+    {
+      "feature": "log_area_per_bed",
+      "gain": 173.54,
+      "gain_share": 0.01584,
+      "splits": 177
+    },
+    {
+      "feature": "is_resale",
+      "gain": 146.59,
+      "gain_share": 0.01338,
+      "splits": 78
+    },
+    {
+      "feature": "amenity_count",
+      "gain": 142.77,
+      "gain_share": 0.01303,
+      "splits": 93
+    },
+    {
+      "feature": "parking_count",
+      "gain": 131.71,
+      "gain_share": 0.01202,
+      "splits": 56
+    },
+    {
+      "feature": "bath_per_bed",
+      "gain": 94.2,
+      "gain_share": 0.0086,
+      "splits": 58
+    },
+    {
+      "feature": "amenity_luxury_score",
+      "gain": 91.95,
+      "gain_share": 0.00839,
+      "splits": 53
+    },
+    {
+      "feature": "geo_log_support_state",
+      "gain": 91.53,
+      "gain_share": 0.00836,
+      "splits": 101
+    },
+    {
+      "feature": "state",
+      "gain": 62.64,
+      "gain_share": 0.00572,
+      "splits": 19
+    },
+    {
+      "feature": "amenity_lifestyle_score",
+      "gain": 53.65,
+      "gain_share": 0.0049,
+      "splits": 47
+    },
+    {
+      "feature": "is_ready",
+      "gain": 53.35,
+      "gain_share": 0.00487,
+      "splits": 47
+    },
+    {
+      "feature": "furnishing",
+      "gain": 45.65,
+      "gain_share": 0.00417,
+      "splits": 22
+    },
+    {
+      "feature": "geo_support_city",
+      "gain": 32.35,
+      "gain_share": 0.00295,
+      "splits": 18
+    },
+    {
+      "feature": "amenity_security_score",
+      "gain": 29.87,
+      "gain_share": 0.00273,
+      "splits": 19
+    },
+    {
+      "feature": "amenity_convenience_score",
+      "gain": 22.56,
+      "gain_share": 0.00206,
+      "splits": 26
+    },
+    {
+      "feature": "geo_log_support_city",
+      "gain": 9.16,
+      "gain_share": 0.00084,
+      "splits": 11
+    },
+    {
+      "feature": "is_compact",
+      "gain": 8.88,
+      "gain_share": 0.00081,
+      "splits": 3
+    },
+    {
+      "feature": "geo_log_support_locality",
+      "gain": 3.13,
+      "gain_share": 0.00029,
+      "splits": 1
+    },
+    {
+      "feature": "geo_support_locality",
+      "gain": 1.43,
+      "gain_share": 0.00013,
+      "splits": 1
+    },
+    {
+      "feature": "floor",
+      "gain": 0.0,
+      "gain_share": 0.0,
+      "splits": 0
+    },
+    {
+      "feature": "total_floors",
+      "gain": 0.0,
+      "gain_share": 0.0,
+      "splits": 0
+    }
+  ],
+  "locality_encoder": {
+    "global_mean_log_pps": 8.73418,
+    "levels": [
+      {
+        "name": "state",
+        "keys": [
+          "state"
+        ],
+        "groups": 16,
+        "shrinkage_k": 4.5036,
+        "sigma_within": 0.39978,
+        "sigma_between": 0.08877
+      },
+      {
+        "name": "city",
+        "keys": [
+          "state",
+          "city"
+        ],
+        "groups": 32,
+        "shrinkage_k": 3.1294,
+        "sigma_within": 0.39968,
+        "sigma_between": 0.12772
+      },
+      {
+        "name": "locality",
+        "keys": [
+          "state",
+          "city",
+          "locality_norm"
+        ],
+        "groups": 666,
+        "shrinkage_k": 2.2081,
+        "sigma_within": 0.33868,
+        "sigma_between": 0.15338
+      }
+    ],
+    "interpretation": {
+      "shrinkage_k": "observations at which a group's own mean earns equal weight with its parent's. Low k = localities differ sharply and are trusted quickly; high k = little real between-locality signal, shrink hard.",
+      "geo_fallback_depth": "0 = locality seen in training; 1 = fell back to city; 2 = fell back to state. Surfaced to the user as a confidence caveat."
+    }
+  },
+  "data_provenance": {
+    "sources": {
+      "metro_6city": {
+        "key": "metro_6city",
+        "title": "Housing Prices in Metropolitan Areas of India (6-city listing corpus)",
+        "publisher": "Compiled public listing scrape, redistributed via GitHub (TusharPaul01/House-Price-Prediction); original Kaggle lineage ruchi798/housing-prices-in-metropolitan-areas-of-india",
+        "url": "https://github.com/TusharPaul01/House-Price-Prediction",
+        "licence": "Redistributed publicly on GitHub without an explicit file-level licence. Treated as research-use-only. NOT redistributed by A.T.L.A.S.; fetched at build time by the user, never vendored.",
+        "retrieved": "2026-12-21",
+        "tier": "listing",
+        "rows": 32963,
+        "spatial_coverage": "Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata",
+        "caveats": [
+          "ASKING prices, not registered transaction values. Indian listing asks run above achieved sale prices; the engine applies an explicit, documented ask-to-sale discount (see models/calibration.py).",
+          "Area field does not state RERA carpet vs built-up vs super-built-up. Treated as super-built-up (the portal default) and converted to carpet with a stated factor; this is the single largest systematic uncertainty in the corpus.",
+          "No transaction date. The corpus is treated as a single cross-section at its scrape epoch and time-adjusted forward via NHB RESIDEX.",
+          "3,828 exact duplicate rows present at source; removed during ingest.",
+          "36 amenity columns are self-reported by the lister and unverified.",
+          "Locality given as free text with no coordinates; resolved via the OSM gazetteer, which introduces geocoding error (see gazetteer.py)."
+        ],
+        "used_for": [
+          "Primary hedonic model training corpus",
+          "Locality-level empirical-Bayes price priors",
+          "Amenity premium estimation"
+        ],
+        "local_path": "data/raw/metro_6city/",
+        "sha256": null
+      },
+      "magicbricks_geo": {
+        "key": "magicbricks_geo",
+        "title": "MagicBricks pan-India listing extract with coordinates",
+        "publisher": "Compiled public listing scrape, redistributed via GitHub (Mbhanvadia/Real-Estate-Price-Prediction)",
+        "url": "https://github.com/Mbhanvadia/Real-Estate-Price-Prediction",
+        "licence": "Redistributed publicly on GitHub without an explicit file-level licence. Research-use-only. Fetched at build time, never vendored.",
+        "retrieved": "2026-12-21",
+        "tier": "listing",
+        "rows": 2004,
+        "spatial_coverage": "59 cities across 21 states/UTs",
+        "caveats": [
+          "ASKING prices. Same ask-to-sale caveat as metro_6city.",
+          "171 of 2,004 rows have missing or out-of-bounds coordinates; dropped.",
+          "Coordinates are society/locality centroids, not unit-level. Treated as APPROXIMATE and labelled as such in any map output.",
+          "Small sample for Tier-3/Tier-4 cities (100 rows total) \u2014 the engine reports low confidence rather than a false precision there.",
+          "'Under Construction' status (1,072 rows) prices are launch prices, which embed a developer discount vs ready inventory."
+        ],
+        "used_for": [
+          "Pan-India geographic breadth beyond the 6 metros",
+          "Property-type (Flat/Villa/House/Studio) and furnishing effects",
+          "Ground truth for the locality gazetteer (rows carry both a locality name and real coordinates, so they calibrate geocoding error)"
+        ],
+        "local_path": "data/raw/magicbricks_geo.csv",
+        "sha256": null
+      },
+      "bengaluru_detail": {
+        "key": "bengaluru_detail",
+        "title": "Bengaluru house data (area-type disaggregated)",
+        "publisher": "Redistributed via GitHub (Lokeshrathi/Bangalore-House-Prices)",
+        "url": "https://github.com/Lokeshrathi/Bangalore-House-Prices",
+        "licence": "Redistributed publicly on GitHub without explicit licence. Research-use-only. Fetched at build time.",
+        "retrieved": "2026-12-21",
+        "tier": "listing",
+        "rows": 13320,
+        "spatial_coverage": "Bengaluru (1,305 localities)",
+        "caveats": [
+          "ASKING prices.",
+          "`total_sqft` contains ranges ('2100 - 2850') and non-sqft units; requires parsing, and ~2,025 'Plot Area' rows are land not flats.",
+          "Only 87 rows state true carpet area \u2014 this dataset's main value is that it lets us EMPIRICALLY measure the super-built-up to carpet ratio rather than assume it.",
+          "5,502 rows missing society name."
+        ],
+        "used_for": [
+          "Empirical estimation of area-type conversion factors (super-built-up / built-up / carpet), which de-risks the largest systematic assumption in metro_6city"
+        ],
+        "local_path": "data/raw/bengaluru_detail.csv",
+        "sha256": null
+      },
+      "igr_asr_maharashtra": {
+        "key": "igr_asr_maharashtra",
+        "title": "Annual Statement of Rates (ASR / Ready Reckoner), Maharashtra",
+        "publisher": "Inspector General of Registration & Stamps (IGR), Government of Maharashtra",
+        "url": "https://igrmaharashtra.gov.in/",
+        "licence": "Government of India gazette notification \u2014 public record.",
+        "retrieved": "2026-12-21",
+        "tier": "statutory",
+        "rows": null,
+        "spatial_coverage": "Maharashtra, 36 districts",
+        "caveats": [
+          "Transcribed into this repo at DISTRICT and major-locality granularity, not at the ASR's native survey-number granularity. A specific survey number may differ from the district band.",
+          "ASR is a statutory FLOOR for stamp duty, not a market estimate. It lags observed transactions, historically by a wide margin.",
+          "Values keyed to the 2024-25 / 2025-26 revision cycle. The engine stamps every valuation with the ASR vintage it used.",
+          "Coverage is Maharashtra only. Outside Maharashtra the engine reports 'no statutory benchmark available' rather than inventing one."
+        ],
+        "used_for": [
+          "Statutory floor value and stamp-duty / registration liability",
+          "Market-premium-over-circle-rate diagnostic",
+          "Sanity bound: a market estimate below the statutory floor is flagged"
+        ],
+        "local_path": "backend/data/igr_circle_rates.py",
+        "sha256": null
+      },
+      "nhb_residex": {
+        "key": "nhb_residex",
+        "title": "NHB RESIDEX \u2014 Housing Price Index (city-wise, quarterly)",
+        "publisher": "National Housing Bank, Government of India",
+        "url": "https://www.nhb.org.in/about-residex/",
+        "licence": "Government of India publication \u2014 public record.",
+        "retrieved": "2026-12-21",
+        "tier": "index",
+        "rows": null,
+        "spatial_coverage": "50 Indian cities, quarterly, 2013 onward",
+        "caveats": [
+          "Published as quarterly press-release PDFs; no official machine-readable feed exists. Index values used here are transcribed from those releases and cover the subset of cities we actually serve.",
+          "Index carries CHANGE information only. It can never establish a price level, only move one forward or backward in time.",
+          "HPI@Assessment-Price is based on lender valuations; HPI@Market-Price covers under-construction stock. They are different series and are not mixed."
+        ],
+        "used_for": [
+          "Time-adjusting the listing corpus from its scrape epoch to the valuation date (standard AVM practice)",
+          "Reporting city-level market momentum"
+        ],
+        "local_path": "backend/atlas/data/market_index.py",
+        "sha256": null
+      },
+      "osm_overpass": {
+        "key": "osm_overpass",
+        "title": "OpenStreetMap \u2014 points of interest, transit nodes, building footprints",
+        "publisher": "OpenStreetMap contributors, via the Overpass API",
+        "url": "https://www.openstreetmap.org/",
+        "licence": "Open Database License (ODbL) 1.0. Attribution REQUIRED and displayed in the application footer.",
+        "retrieved": "2026-12-21",
+        "tier": "geospatial",
+        "rows": null,
+        "spatial_coverage": "Global; queried per-point for served cities",
+        "caveats": [
+          "Crowd-sourced. Completeness varies sharply between metros (good) and Tier-3 cities (sparse). An absent POI means NOT MAPPED, which is not the same as NOT PRESENT \u2014 the engine reports 'unknown', never 'none'.",
+          "Queried with a rate limit and an on-disk cache to stay within the free Overpass instance's fair-use policy.",
+          "Contains no price information of any kind."
+        ],
+        "used_for": [
+          "Distance-decay accessibility features (transit, employment, civic)",
+          "POI density at 500 m / 1.5 km / 3 km",
+          "Built-up density as a satellite-imagery proxy (see features/geospatial.py)"
+        ],
+        "local_path": "data/processed/osm_cache/",
+        "sha256": null
+      },
+      "osm_nominatim": {
+        "key": "osm_nominatim",
+        "title": "OpenStreetMap Nominatim geocoder",
+        "publisher": "OpenStreetMap Foundation",
+        "url": "https://nominatim.openstreetmap.org/",
+        "licence": "ODbL 1.0. Usage policy: max 1 request/second, identifying User-Agent required, results cached locally.",
+        "retrieved": "2026-12-21",
+        "tier": "geospatial",
+        "rows": null,
+        "spatial_coverage": "Global",
+        "caveats": [
+          "Free-text locality names geocode imperfectly. Every resolved coordinate carries a confidence and is labelled APPROXIMATE.",
+          "Geocoding error is MEASURED, not assumed: magicbricks_geo rows carry both a locality name and true coordinates, giving a held-out error distribution (reported in artifacts/metrics.json)."
+        ],
+        "used_for": [
+          "Resolving locality names in metro_6city to coordinates"
+        ],
+        "local_path": "backend/atlas/artifacts/gazetteer.json",
+        "sha256": null
+      },
+      "atlas_locality_hubs": {
+        "key": "atlas_locality_hubs",
+        "title": "A.T.L.A.S. curated locality hub registry",
+        "publisher": "A.T.L.A.S. project (this repository)",
+        "url": "https://github.com/Atharvchaskar008/ATLAS",
+        "licence": "MIT (this repository)",
+        "retrieved": "2026-12-21",
+        "tier": "curated_prior",
+        "rows": null,
+        "spatial_coverage": "Maharashtra micro-markets + major Indian metros",
+        "caveats": [
+          "These are PRIORS assembled from published portal medians and news reports, NOT observed transactions. They are presented as priors and are superseded by the learned model wherever the corpus has data.",
+          "Used as a fallback for localities with insufficient observations, and the engine states when a fallback was used."
+        ],
+        "used_for": [
+          "Bayesian prior mean for the hierarchical locality encoder",
+          "Cold-start fallback where the corpus has <5 observations"
+        ],
+        "local_path": "backend/data/maharashtra_registry.py",
+        "sha256": null
+      }
+    },
+    "by_tier": {
+      "listing": [
+        {
+          "key": "metro_6city",
+          "title": "Housing Prices in Metropolitan Areas of India (6-city listing corpus)",
+          "publisher": "Compiled public listing scrape, redistributed via GitHub (TusharPaul01/House-Price-Prediction); original Kaggle lineage ruchi798/housing-prices-in-metropolitan-areas-of-india",
+          "url": "https://github.com/TusharPaul01/House-Price-Prediction",
+          "licence": "Redistributed publicly on GitHub without an explicit file-level licence. Treated as research-use-only. NOT redistributed by A.T.L.A.S.; fetched at build time by the user, never vendored.",
+          "retrieved": "2026-12-21",
+          "tier": "listing",
+          "rows": 32963,
+          "spatial_coverage": "Mumbai, Delhi, Bangalore, Hyderabad, Chennai, Kolkata",
+          "caveats": [
+            "ASKING prices, not registered transaction values. Indian listing asks run above achieved sale prices; the engine applies an explicit, documented ask-to-sale discount (see models/calibration.py).",
+            "Area field does not state RERA carpet vs built-up vs super-built-up. Treated as super-built-up (the portal default) and converted to carpet with a stated factor; this is the single largest systematic uncertainty in the corpus.",
+            "No transaction date. The corpus is treated as a single cross-section at its scrape epoch and time-adjusted forward via NHB RESIDEX.",
+            "3,828 exact duplicate rows present at source; removed during ingest.",
+            "36 amenity columns are self-reported by the lister and unverified.",
+            "Locality given as free text with no coordinates; resolved via the OSM gazetteer, which introduces geocoding error (see gazetteer.py)."
+          ],
+          "used_for": [
+            "Primary hedonic model training corpus",
+            "Locality-level empirical-Bayes price priors",
+            "Amenity premium estimation"
+          ],
+          "local_path": "data/raw/metro_6city/",
+          "sha256": null
+        },
+        {
+          "key": "magicbricks_geo",
+          "title": "MagicBricks pan-India listing extract with coordinates",
+          "publisher": "Compiled public listing scrape, redistributed via GitHub (Mbhanvadia/Real-Estate-Price-Prediction)",
+          "url": "https://github.com/Mbhanvadia/Real-Estate-Price-Prediction",
+          "licence": "Redistributed publicly on GitHub without an explicit file-level licence. Research-use-only. Fetched at build time, never vendored.",
+          "retrieved": "2026-12-21",
+          "tier": "listing",
+          "rows": 2004,
+          "spatial_coverage": "59 cities across 21 states/UTs",
+          "caveats": [
+            "ASKING prices. Same ask-to-sale caveat as metro_6city.",
+            "171 of 2,004 rows have missing or out-of-bounds coordinates; dropped.",
+            "Coordinates are society/locality centroids, not unit-level. Treated as APPROXIMATE and labelled as such in any map output.",
+            "Small sample for Tier-3/Tier-4 cities (100 rows total) \u2014 the engine reports low confidence rather than a false precision there.",
+            "'Under Construction' status (1,072 rows) prices are launch prices, which embed a developer discount vs ready inventory."
+          ],
+          "used_for": [
+            "Pan-India geographic breadth beyond the 6 metros",
+            "Property-type (Flat/Villa/House/Studio) and furnishing effects",
+            "Ground truth for the locality gazetteer (rows carry both a locality name and real coordinates, so they calibrate geocoding error)"
+          ],
+          "local_path": "data/raw/magicbricks_geo.csv",
+          "sha256": null
+        },
+        {
+          "key": "bengaluru_detail",
+          "title": "Bengaluru house data (area-type disaggregated)",
+          "publisher": "Redistributed via GitHub (Lokeshrathi/Bangalore-House-Prices)",
+          "url": "https://github.com/Lokeshrathi/Bangalore-House-Prices",
+          "licence": "Redistributed publicly on GitHub without explicit licence. Research-use-only. Fetched at build time.",
+          "retrieved": "2026-12-21",
+          "tier": "listing",
+          "rows": 13320,
+          "spatial_coverage": "Bengaluru (1,305 localities)",
+          "caveats": [
+            "ASKING prices.",
+            "`total_sqft` contains ranges ('2100 - 2850') and non-sqft units; requires parsing, and ~2,025 'Plot Area' rows are land not flats.",
+            "Only 87 rows state true carpet area \u2014 this dataset's main value is that it lets us EMPIRICALLY measure the super-built-up to carpet ratio rather than assume it.",
+            "5,502 rows missing society name."
+          ],
+          "used_for": [
+            "Empirical estimation of area-type conversion factors (super-built-up / built-up / carpet), which de-risks the largest systematic assumption in metro_6city"
+          ],
+          "local_path": "data/raw/bengaluru_detail.csv",
+          "sha256": null
+        }
+      ],
+      "statutory": [
+        {
+          "key": "igr_asr_maharashtra",
+          "title": "Annual Statement of Rates (ASR / Ready Reckoner), Maharashtra",
+          "publisher": "Inspector General of Registration & Stamps (IGR), Government of Maharashtra",
+          "url": "https://igrmaharashtra.gov.in/",
+          "licence": "Government of India gazette notification \u2014 public record.",
+          "retrieved": "2026-12-21",
+          "tier": "statutory",
+          "rows": null,
+          "spatial_coverage": "Maharashtra, 36 districts",
+          "caveats": [
+            "Transcribed into this repo at DISTRICT and major-locality granularity, not at the ASR's native survey-number granularity. A specific survey number may differ from the district band.",
+            "ASR is a statutory FLOOR for stamp duty, not a market estimate. It lags observed transactions, historically by a wide margin.",
+            "Values keyed to the 2024-25 / 2025-26 revision cycle. The engine stamps every valuation with the ASR vintage it used.",
+            "Coverage is Maharashtra only. Outside Maharashtra the engine reports 'no statutory benchmark available' rather than inventing one."
+          ],
+          "used_for": [
+            "Statutory floor value and stamp-duty / registration liability",
+            "Market-premium-over-circle-rate diagnostic",
+            "Sanity bound: a market estimate below the statutory floor is flagged"
+          ],
+          "local_path": "backend/data/igr_circle_rates.py",
+          "sha256": null
+        }
+      ],
+      "index": [
+        {
+          "key": "nhb_residex",
+          "title": "NHB RESIDEX \u2014 Housing Price Index (city-wise, quarterly)",
+          "publisher": "National Housing Bank, Government of India",
+          "url": "https://www.nhb.org.in/about-residex/",
+          "licence": "Government of India publication \u2014 public record.",
+          "retrieved": "2026-12-21",
+          "tier": "index",
+          "rows": null,
+          "spatial_coverage": "50 Indian cities, quarterly, 2013 onward",
+          "caveats": [
+            "Published as quarterly press-release PDFs; no official machine-readable feed exists. Index values used here are transcribed from those releases and cover the subset of cities we actually serve.",
+            "Index carries CHANGE information only. It can never establish a price level, only move one forward or backward in time.",
+            "HPI@Assessment-Price is based on lender valuations; HPI@Market-Price covers under-construction stock. They are different series and are not mixed."
+          ],
+          "used_for": [
+            "Time-adjusting the listing corpus from its scrape epoch to the valuation date (standard AVM practice)",
+            "Reporting city-level market momentum"
+          ],
+          "local_path": "backend/atlas/data/market_index.py",
+          "sha256": null
+        }
+      ],
+      "geospatial": [
+        {
+          "key": "osm_overpass",
+          "title": "OpenStreetMap \u2014 points of interest, transit nodes, building footprints",
+          "publisher": "OpenStreetMap contributors, via the Overpass API",
+          "url": "https://www.openstreetmap.org/",
+          "licence": "Open Database License (ODbL) 1.0. Attribution REQUIRED and displayed in the application footer.",
+          "retrieved": "2026-12-21",
+          "tier": "geospatial",
+          "rows": null,
+          "spatial_coverage": "Global; queried per-point for served cities",
+          "caveats": [
+            "Crowd-sourced. Completeness varies sharply between metros (good) and Tier-3 cities (sparse). An absent POI means NOT MAPPED, which is not the same as NOT PRESENT \u2014 the engine reports 'unknown', never 'none'.",
+            "Queried with a rate limit and an on-disk cache to stay within the free Overpass instance's fair-use policy.",
+            "Contains no price information of any kind."
+          ],
+          "used_for": [
+            "Distance-decay accessibility features (transit, employment, civic)",
+            "POI density at 500 m / 1.5 km / 3 km",
+            "Built-up density as a satellite-imagery proxy (see features/geospatial.py)"
+          ],
+          "local_path": "data/processed/osm_cache/",
+          "sha256": null
+        },
+        {
+          "key": "osm_nominatim",
+          "title": "OpenStreetMap Nominatim geocoder",
+          "publisher": "OpenStreetMap Foundation",
+          "url": "https://nominatim.openstreetmap.org/",
+          "licence": "ODbL 1.0. Usage policy: max 1 request/second, identifying User-Agent required, results cached locally.",
+          "retrieved": "2026-12-21",
+          "tier": "geospatial",
+          "rows": null,
+          "spatial_coverage": "Global",
+          "caveats": [
+            "Free-text locality names geocode imperfectly. Every resolved coordinate carries a confidence and is labelled APPROXIMATE.",
+            "Geocoding error is MEASURED, not assumed: magicbricks_geo rows carry both a locality name and true coordinates, giving a held-out error distribution (reported in artifacts/metrics.json)."
+          ],
+          "used_for": [
+            "Resolving locality names in metro_6city to coordinates"
+          ],
+          "local_path": "backend/atlas/artifacts/gazetteer.json",
+          "sha256": null
+        }
+      ],
+      "curated_prior": [
+        {
+          "key": "atlas_locality_hubs",
+          "title": "A.T.L.A.S. curated locality hub registry",
+          "publisher": "A.T.L.A.S. project (this repository)",
+          "url": "https://github.com/Atharvchaskar008/ATLAS",
+          "licence": "MIT (this repository)",
+          "retrieved": "2026-12-21",
+          "tier": "curated_prior",
+          "rows": null,
+          "spatial_coverage": "Maharashtra micro-markets + major Indian metros",
+          "caveats": [
+            "These are PRIORS assembled from published portal medians and news reports, NOT observed transactions. They are presented as priors and are superseded by the learned model wherever the corpus has data.",
+            "Used as a fallback for localities with insufficient observations, and the engine states when a fallback was used."
+          ],
+          "used_for": [
+            "Bayesian prior mean for the hierarchical locality encoder",
+            "Cold-start fallback where the corpus has <5 observations"
+          ],
+          "local_path": "backend/data/maharashtra_registry.py",
+          "sha256": null
+        }
+      ]
+    },
+    "total_sources": 8,
+    "attribution_required": [
+      "osm_overpass",
+      "osm_nominatim"
+    ],
+    "forbidden_for_valuation": [
+      "synthetic"
+    ],
+    "forbidden_for_metrics": [
+      "synthetic",
+      "curated_prior"
+    ]
+  }
+}

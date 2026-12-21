@@ -131,15 +131,39 @@ CITY_CENTRE: dict[str, tuple[float, float]] = {
 # --------------------------------------------------------------------------
 
 def _overpass(query: str, timeout: int = 180) -> dict[str, Any]:
+    """
+    POST an Overpass QL query, trying each mirror in turn.
+
+    Kept for the optional POI enrichment in features/geospatial.py. It is NOT
+    on the critical path any more: the locality gazetteer is built from the
+    GeoNames bulk dump instead, because the public Overpass instances proved
+    too unreliable to depend on (HTTP 406 against Python's default User-Agent,
+    then rate-limiting, while two mirrors served a database fault).
+
+    A non-default User-Agent is mandatory — overpass-api.de rejects
+    `Python-urllib/x.y` outright.
+    """
     last: Exception | None = None
     for endpoint in OVERPASS_ENDPOINTS:
         try:
             data = urllib.parse.urlencode({"data": query}).encode()
             req = urllib.request.Request(
-                endpoint, data=data, headers={"User-Agent": USER_AGENT}
+                endpoint,
+                data=data,
+                headers={
+                    "User-Agent": USER_AGENT,
+                    "Accept": "application/json, */*",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8", "replace"))
+                body = resp.read()
+            text = body.decode("utf-8", "replace").lstrip()
+            if not text.startswith("{"):
+                # Mirrors answer HTTP 200 with an HTML error page on failure.
+                snippet = " ".join(text.split())[:180]
+                raise RuntimeError(f"non-JSON response: {snippet}")
+            return json.loads(text)
         except Exception as exc:                        # noqa: BLE001
             last = exc
             time.sleep(2.0)
@@ -153,69 +177,52 @@ def fetch_place_nodes(
     pause: float = 3.0,
 ) -> dict[str, list[dict[str, Any]]]:
     """
-    Download OSM place nodes for each city window, cached on disk.
+    Build the per-city place lists from the GeoNames bulk dump.
 
-    One query per city, with a courtesy pause between them, which keeps us
-    comfortably inside the public Overpass fair-use policy. Results are cached
-    so a rebuild costs zero requests.
+    Signature is unchanged from the Overpass version so nothing downstream
+    needed to move. Each city's list is every GeoNames populated place inside
+    its bounding box, plus alternate-name variants, which is what lets
+    transliteration differences ("Bhoganhalli" vs "Bhoganahalli") still match.
+
+    No network call per city, no rate limit, and the result is deterministic —
+    the same dump produces the same gazetteer every time, which matters for a
+    reproducible build.
     """
-    cache: dict[str, list[dict[str, Any]]] = {}
-    if PLACES_CACHE.exists() and not force:
-        cache = json.loads(PLACES_CACHE.read_text(encoding="utf-8"))
+    from .geonames import build_tables, expand_alternates
 
-    targets = list(cities) if cities is not None else list(CITY_BBOX)
-    todo = [c for c in targets if c not in cache or force]
+    places_df, _pois = build_tables()
+    places_df = expand_alternates(places_df)
 
-    classes = "|".join(PLACE_CLASSES)
-    for i, city in enumerate(todo):
-        if city not in CITY_BBOX:
-            continue
-        s, w, n, e = CITY_BBOX[city]
-        # Nodes only. `way["place"]` roughly triples query time on a metro-sized
-        # bbox and adds very few places: OSM maps settlements as nodes almost
-        # without exception, and the handful of area-mapped ones are already
-        # covered by their label node.
-        query = f"""
-[out:json][timeout:120];
-node["place"~"^({classes})$"]["name"]({s},{w},{n},{e});
-out body;
-""".strip()
-        try:
-            res = _overpass(query)
-            nodes: list[dict[str, Any]] = []
-            for el in res.get("elements", []):
-                tags = el.get("tags", {})
-                name = tags.get("name")
-                if not name:
-                    continue
-                lat = el.get("lat") or (el.get("center") or {}).get("lat")
-                lon = el.get("lon") or (el.get("center") or {}).get("lon")
-                if lat is None or lon is None:
-                    continue
-                nodes.append({
-                    "name": name,
-                    "name_norm": normalise_locality(name),
-                    "place": tags.get("place", ""),
-                    "lat": float(lat),
-                    "lng": float(lon),
-                    "alt_names": [
-                        v for k, v in tags.items()
-                        if k.startswith("name:") or k == "alt_name"
-                    ],
-                })
-            cache[city] = nodes
-            print(f"  [overpass] {city:16s} {len(nodes):>5} place nodes",
-                  flush=True)
-        except Exception as exc:                        # noqa: BLE001
-            print(f"  [overpass] {city:16s} FAILED: {exc}", flush=True)
-            cache.setdefault(city, [])
-        # Checkpoint every city. Overpass is slow and occasionally times out;
-        # writing only at the end means one bad query discards the whole run.
-        PLACES_CACHE.write_text(json.dumps(cache), encoding="utf-8")
-        if i < len(todo) - 1:
-            time.sleep(pause)
+    lat = places_df["lat"].to_numpy(dtype=float)
+    lng = places_df["lng"].to_numpy(dtype=float)
 
-    return cache
+    targets = [c for c in (cities if cities is not None else CITY_BBOX)
+               if c in CITY_BBOX]
+
+    out: dict[str, list[dict[str, Any]]] = {}
+    for city in targets:
+        s_, w_, n_, e_ = CITY_BBOX[city]
+        mask = (lat >= s_) & (lat <= n_) & (lng >= w_) & (lng <= e_)
+        sub = places_df.loc[mask]
+        nodes: list[dict[str, Any]] = []
+        for rec in sub.itertuples(index=False):
+            nodes.append({
+                "name": str(rec.name),
+                "name_norm": str(rec.name_norm),
+                # GeoNames feature codes carry real precision information:
+                # PPLX is a section of a populated place (an urban locality),
+                # PPL/PPLA are whole settlements. Mapped in _precision_for.
+                "place": str(rec.feature_code),
+                "lat": float(rec.lat),
+                "lng": float(rec.lng),
+                "population": float(getattr(rec, "population", 0) or 0),
+                "alt_names": [],
+            })
+        out[city] = nodes
+        print(f"  [geonames] {city:16s} {len(nodes):>6} places", flush=True)
+
+    PLACES_CACHE.write_text(json.dumps(out), encoding="utf-8")
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -275,7 +282,15 @@ class Gazetteer:
     #: Jaccard/trigram thresholds. Tuned to be conservative: an unresolved
     #: locality is a known gap, a wrongly-resolved one is silent poison.
     TOKEN_THRESHOLD = 0.60
-    TRIGRAM_THRESHOLD = 0.62
+    # Raised from 0.62 after measurement. Once the substring matcher was
+    # removed, trigram inherited the cases it used to take and its held-out
+    # median error jumped from 0.9 km to 10.7 km (p90 36 km) across 238 rows —
+    # worse than the city-centroid fallback it is supposed to beat. At 0.62 it
+    # was matching distinct places that merely share character runs. 0.80 keeps
+    # genuine transliteration variants ("bhoganhalli" / "bhoganahalli") and
+    # declines the rest, which is the correct trade: an unresolved locality is
+    # a known gap, a wrongly-resolved one is silent poison.
+    TRIGRAM_THRESHOLD = 0.80
 
     def __init__(self, places: dict[str, list[dict[str, Any]]]) -> None:
         self.places = places
@@ -336,30 +351,20 @@ class Gazetteer:
                     "exact", 1.0, nd["name"],
                 )
 
-        # 2. substring containment, longest match wins (handles
-        #    "hsr layout sector 2" -> "hsr layout")
-        best: tuple[float, dict[str, Any]] | None = None
-        for pool in pools:
-            for nn, nd in self._exact.get(pool, {}).items():
-                if len(nn) < 5:
-                    continue
-                if nn in locality_norm or locality_norm in nn:
-                    score = min(len(nn), len(locality_norm)) / max(
-                        len(nn), len(locality_norm)
-                    )
-                    if best is None or score > best[0]:
-                        best = (score, nd)
-        if best and best[0] >= 0.55:
-            nd = best[1]
-            return Resolution(
-                locality_norm, city, nd["lat"], nd["lng"],
-                self._precision_for(nd["place"]),
-                "substring", round(best[0], 3), nd["name"],
-            )
+        # 2. REMOVED: substring containment.
+        #
+        # It was measured against held-out ground truth and found actively
+        # harmful: median error 11.6 km and p90 35.9 km, versus 10.1 km for
+        # simply falling back to the city centroid. Loose containment matches
+        # short names into unrelated long ones ("hebbal" inside an unrelated
+        # settlement), so it confidently returned the wrong point instead of
+        # honestly declining. A matcher that is worse than the fallback is
+        # negative value, and the only reason we know is that the validation
+        # reports error per method.
 
         # 3. token Jaccard
+        best: tuple[float, dict[str, Any]] | None = None
         q_tokens = _tokens(locality_norm)
-        best = None
         for pool in pools:
             for toks, nd in self._index.get(pool, []):
                 sim = _jaccard(q_tokens, toks)
@@ -393,11 +398,20 @@ class Gazetteer:
 
     @staticmethod
     def _precision_for(place_class: str) -> str:
-        if place_class in ("city_block", "quarter"):
-            return GeoPrecision.SOCIETY.value
-        if place_class in ("neighbourhood", "suburb", "village", "hamlet",
-                           "locality", "borough"):
+        """
+        Map a GeoNames feature code to how much the coordinate can be trusted.
+
+        PPLX is "section of populated place" — an urban neighbourhood, which is
+        locality precision. PPLA/PPLC are whole cities or capitals; their
+        centroid is a city-level point and must not be passed off as a
+        neighbourhood location.
+        """
+        if place_class in ("PPLX", "PPLL"):
             return GeoPrecision.LOCALITY.value
+        if place_class in ("PPL", "PPLS"):
+            return GeoPrecision.LOCALITY.value
+        if place_class in ("PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLC"):
+            return GeoPrecision.CITY.value
         return GeoPrecision.CITY.value
 
     def _city_fallback(self, locality_norm: str, city: str,
@@ -454,6 +468,13 @@ def build_gazetteer(
 
     gz = Gazetteer(places)
 
+    # Seed layer: localities whose coordinates the corpus already knows.
+    # magicbricks_geo carries both a name and a true point, so these beat any
+    # geocoder and are applied before the matching cascade runs.
+    from .nominatim import seed_from_corpus, _load_cache as _load_nominatim
+    seeds = seed_from_corpus(corpus)
+    nominatim_cache = _load_nominatim()
+
     pairs = (
         corpus[["locality_norm", "city"]]
         .dropna()
@@ -462,7 +483,33 @@ def build_gazetteer(
     )
     resolutions: dict[str, Resolution] = {}
     for loc, city in zip(pairs["locality_norm"], pairs["city"]):
-        resolutions[f"{city}|{loc}"] = gz.resolve(loc, city)
+        key = f"{city}|{loc}"
+
+        seed = seeds.get(key)
+        if seed is not None:
+            resolutions[key] = Resolution(
+                loc, city, seed["lat"], seed["lng"], seed["precision"],
+                "corpus_seed", 1.0, f"{seed['n_rows']} rows",
+            )
+            continue
+
+        hit = gz.resolve(loc, city)
+        if hit.precision != GeoPrecision.CITY.value:
+            resolutions[key] = hit
+            continue
+
+        # Cascade failed. Try a cached Nominatim result before accepting a
+        # city centroid — Nominatim knows the developer-coined names that
+        # portals use and GeoNames does not ("Electronic City Phase II").
+        nm = nominatim_cache.get(key)
+        if nm and not nm.get("miss") and not nm.get("error"):
+            resolutions[key] = Resolution(
+                loc, city, nm["lat"], nm["lng"], nm["precision"],
+                "nominatim", float(nm.get("importance", 0.0)),
+                nm.get("display_name", "")[:80],
+            )
+        else:
+            resolutions[key] = hit
 
     # --- method mix ---
     by_method: dict[str, int] = {}

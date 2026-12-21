@@ -1,0 +1,281 @@
+{
+  "built_at": "2026-12-21T05:09:06.173833+00:00",
+  "rows_final": 41841,
+  "rows_per_source_raw": {
+    "metro_6city": 29135,
+    "magicbricks_geo": 2004,
+    "bengaluru_detail": 12791
+  },
+  "rows_per_source_final": {
+    "bengaluru_detail": 12143,
+    "magicbricks_geo": 1992,
+    "metro_6city": 27706
+  },
+  "rows_per_city": {
+    "Bangalore": 17678,
+    "Mumbai": 6872,
+    "Kolkata": 6267,
+    "Chennai": 4200,
+    "Delhi": 3592,
+    "Hyderabad": 1876,
+    "Pune": 183,
+    "Noida": 149,
+    "Greater Noida": 123,
+    "Gurgaon": 101,
+    "Thane": 100,
+    "Ahmedabad": 67,
+    "Jaipur": 58,
+    "Ghaziabad": 44,
+    "Navi Mumbai": 41,
+    "Vadodara": 40,
+    "Faridabad": 34,
+    "Lucknow": 33,
+    "Bhopal": 27,
+    "Gandhinagar": 26,
+    "Bhubaneswar": 23,
+    "Coimbatore": 21,
+    "Nagpur": 21,
+    "New Delhi": 20,
+    "Visakhapatnam": 18,
+    "Indore": 17,
+    "Chandigarh": 17,
+    "Bhiwandi": 15,
+    "Kochi": 15,
+    "Dehradun": 12,
+    "Sonipat": 11,
+    "Nashik": 11,
+    "Trivandrum": 10,
+    "Haridwar": 9,
+    "Jamshedpur": 9,
+    "Ranchi": 9,
+    "Mysore": 8,
+    "Goa": 8,
+    "Surat": 7,
+    "Vijayawada": 7,
+    "Raipur": 7,
+    "Thrissur": 6,
+    "Guwahati": 6,
+    "Varanasi": 6,
+    "Patna": 5,
+    "Aurangabad": 4,
+    "Udaipur": 4,
+    "Mangalore": 4,
+    "Jodhpur": 3,
+    "Agra": 2,
+    "Bokaro Steel City": 2,
+    "Durgapur": 2,
+    "Trichy": 2,
+    "Kanpur": 2,
+    "Vapi": 2,
+    "Allahabad": 1,
+    "Guntur": 1,
+    "Meerut": 1,
+    "Tirupati": 1,
+    "Vrindavan": 1
+  },
+  "rows_per_state": {
+    "Karnataka": 17690,
+    "Maharashtra": 7247,
+    "West Bengal": 6269,
+    "Tamil Nadu": 4223,
+    "Delhi": 3612,
+    "Telangana": 1876,
+    "Uttar Pradesh": 362,
+    "Haryana": 146,
+    "Gujarat": 142,
+    "Rajasthan": 65,
+    "Madhya Pradesh": 44,
+    "Kerala": 31,
+    "Andhra Pradesh": 27,
+    "Odisha": 23,
+    "Uttarakhand": 21,
+    "Jharkhand": 20,
+    "Chandigarh": 17,
+    "Goa": 8,
+    "Chhattisgarh": 7,
+    "Assam": 6,
+    "Bihar": 5
+  },
+  "unique_localities": 3347,
+  "rows_with_coordinates": 1821,
+  "evidence_tier_mix": {
+    "listing": 41841
+  },
+  "area_calibration": {
+    "method": "paired within-locality median price-per-reported-sqft ratio (carpet-quoted vs other bases), Bengaluru",
+    "prior": {
+      "carpet": 1.0,
+      "built_up": 1.12,
+      "super_built_up": 1.35,
+      "plot": 1.0,
+      "unknown": 1.35
+    },
+    "gates": {
+      "min_paired_localities": 20,
+      "min_carpet_rows_per_locality": 2,
+      "physical_ordering": "f(super_built_up) >= f(built_up) >= 1.0"
+    },
+    "accepted": false,
+    "factors": {
+      "carpet": 1.0,
+      "built_up": 1.12,
+      "super_built_up": 1.35,
+      "plot": 1.0,
+      "unknown": 1.35
+    },
+    "carpet_rows_available": 86,
+    "paired_estimates": {
+      "super_built_up": {
+        "paired_localities": 9,
+        "median_ratio": 1.1284,
+        "iqr": [
+          0.9799,
+          1.3247
+        ]
+      },
+      "built_up": {
+        "paired_localities": 10,
+        "median_ratio": 1.1933,
+        "iqr": [
+          1.0526,
+          1.3076
+        ]
+      }
+    },
+    "rejection_reasons": [
+      "sample inadequate: 9 / 10 paired localities, need 20",
+      "physical ordering violated: super_built_up=1.1284 < built_up=1.1933 \u2014 the estimate is tracking a confound (carpet-quoted stock here is disproportionately ready-to-move premium inventory), not loading"
+    ],
+    "decision": "MEASUREMENT REJECTED \u2014 using documented prior (super_built_up=1.35). Reported above for transparency."
+  },
+  "drops": {
+    "total_dropped": 6446,
+    "by_reason": {
+      "metro_6city: exact duplicate row at source": 3828,
+      "cross-source duplicate unit": 1857,
+      "bengaluru_detail: exact duplicate row": 529,
+      "implausible price_per_carpet_sqft (outside [800, 150000])": 193,
+      "implausible carpet_sqft (outside [150, 25000])": 30,
+      "implausible bedrooms (outside [0, 12])": 7,
+      "implausible price_per_reported_sqft (outside [600, 150000])": 1,
+      "implausible lng (outside [68, 97.5])": 1
+    },
+    "examples": {
+      "implausible carpet_sqft (outside [150, 25000])": [
+        {
+          "source_key": "metro_6city",
+          "city": "Delhi",
+          "locality": "Sarvodaya Enclave",
+          "carpet_sqft": 148.14814814814815,
+          "price_inr": 3300000.0,
+          "price_per_carpet_sqft": 22275.0
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Mumbai",
+          "locality": "Malad West",
+          "carpet_sqft": 148.14814814814815,
+          "price_inr": 2800000.0,
+          "price_per_carpet_sqft": 18900.0
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Mumbai",
+          "locality": "Malad West",
+          "carpet_sqft": 148.14814814814815,
+          "price_inr": 2900000.0,
+          "price_per_carpet_sqft": 19575.0
+        }
+      ],
+      "implausible price_per_carpet_sqft (outside [800, 150000])": [
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Horamavu",
+          "carpet_sqft": 796.2962962962962,
+          "price_inr": 120000000.0,
+          "price_per_carpet_sqft": 150697.67441860467
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Kannamangala",
+          "carpet_sqft": 1011.8518518518517,
+          "price_inr": 190000000.0,
+          "price_per_carpet_sqft": 187774.52415812595
+        },
+        {
+          "source_key": "metro_6city",
+          "city": "Bangalore",
+          "locality": "Bommasandra",
+          "carpet_sqft": 581.4814814814814,
+          "price_inr": 175000000.0,
+          "price_per_carpet_sqft": 300955.4140127389
+        }
+      ],
+      "implausible price_per_reported_sqft (outside [600, 150000])": [
+        {
+          "source_key": "metro_6city",
+          "city": "Chennai",
+          "locality": "Kanathur Reddikuppam",
+          "carpet_sqft": 3772.592592592592,
+          "price_inr": 3030000.0,
+          "price_per_carpet_sqft": 803.1612016493227
+        }
+      ],
+      "implausible bedrooms (outside [0, 12])": [
+        {
+          "source_key": "bengaluru_detail",
+          "city": "Bangalore",
+          "locality": "2Electronic City Phase II",
+          "carpet_sqft": 5925.925925925925,
+          "price_inr": 23000000.0,
+          "price_per_carpet_sqft": 3881.2500000000005
+        },
+        {
+          "source_key": "bengaluru_detail",
+          "city": "Bangalore",
+          "locality": "1Hanuman Nagar",
+          "carpet_sqft": 1481.4814814814813,
+          "price_inr": 49000000.0,
+          "price_per_carpet_sqft": 33075.00000000001
+        },
+        {
+          "source_key": "bengaluru_detail",
+          "city": "Bangalore",
+          "locality": "Koramangala Industrial Layout",
+          "carpet_sqft": 7407.407407407407,
+          "price_inr": 55000000.0,
+          "price_per_carpet_sqft": 7425.000000000001
+        }
+      ],
+      "implausible lng (outside [68, 97.5])": [
+        {
+          "source_key": "magicbricks_geo",
+          "city": "Lucknow",
+          "locality": "Faizabad Road",
+          "carpet_sqft": 1314.8148148148148,
+          "price_inr": 6950000.0,
+          "price_per_carpet_sqft": 5285.915492957746
+        }
+      ]
+    }
+  },
+  "raw_file_hashes": {
+    "bengaluru_detail.csv": "7b3e1361fcb64348d49eeb83d1e976738dc64bc978536df3438cf7b36f601b28",
+    "magicbricks_geo.csv": "5d16aaa938506f182f9a8eb122c9f52740f21788ecea343d030a4e1efbd56257",
+    "metro_6city\\Bangalore.csv": "f5761534b2368fce3c85d70eefbb14c284e89ff8ca25c40434db332e8ee51f17",
+    "metro_6city\\Chennai.csv": "bce0bf94e90f711f81708ff91a173ea0b3054f5d8f8422342e0461ec8a89654a",
+    "metro_6city\\Delhi.csv": "b3e8f08362503b3f5824ad4a8b4d74fd0f5dffcc7cf0923dd4dfd6a148a51926",
+    "metro_6city\\Hyderabad.csv": "0eca93d7c19a78c6fbd7cce6d2984895fb3787236c86485cccc6c61e05dcf273",
+    "metro_6city\\Kolkata.csv": "1d0da80e1453dcf84755309b0196c44235cc0c336723698cdd71ff8ea3a2a31b",
+    "metro_6city\\Mumbai.csv": "d13fcb98f94684f03836f3cbcec369e2d21881a3fb28bae6daa347f559adc1bc"
+  },
+  "price_per_carpet_sqft": {
+    "p01": 1951.9,
+    "p25": 5500.0,
+    "median": 7593.8,
+    "p75": 11831.6,
+    "p99": 69828.8
+  }
+}
