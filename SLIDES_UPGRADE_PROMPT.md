@@ -21,15 +21,102 @@ restructure it around the one thing that makes it different.
 
 1. **Do not touch the demo video slide.** Leave its position, layout, embed and
    link exactly as they are. The video will be re-linked separately.
-2. **Preserve the existing visual language** — fonts, colour palette, image
-   treatment, slide dimensions, master layouts. This is a content and structure
-   update, not a redesign. Reuse existing images wherever they still fit.
+2. **Typography changes; nothing else about the look does.** Reset the whole
+   deck in **Poppins**, per the design system below. Keep the colour palette,
+   slide dimensions, margins and master layouts exactly as they are. Reuse
+   existing images wherever they still fit — replace only the ones named in the
+   imagery section, which carry the false claims from section A inside the
+   artwork itself.
 3. **Do not invent numbers.** Every figure you place is given below. If a slide
    needs a number that is not in this prompt, leave a `[TK]` placeholder and
    list it at the end rather than estimating.
 4. **Audit before editing.** Read every slide first and report what you found —
    specifically which slides carry the false claims in section A — then make the
    changes. Do not start editing until you have listed them.
+
+---
+
+## Design system — apply to every slide
+
+### Typography: Poppins throughout
+
+The deck currently mixes **Space Mono**, **Space Grotesk** and **Plus Jakarta
+Sans**. Replace all three with Poppins. In Google Slides it is already in the
+font list; if not, `Font → More fonts → Poppins`. Apply it to the **master
+layouts first**, then sweep each slide for text boxes that carry a local font
+override — including table cells, chart labels, diagram callouts, the page
+numbers and the speaker notes.
+
+| Role | Weight | Size | Tracking | Colour |
+|---|---|---|---|---|
+| Eyebrow / category tag | SemiBold, ALL CAPS | 14 pt | +200 | `#8A8A8A` |
+| Slide title | Bold | 46–50 pt | −1.5, line 1.1 | `#0A0A0A` |
+| Sub-heading / lead | Medium | 20–22 pt | 0 | `#525252` |
+| Body and bullets | Regular | 15–16 pt | 0, line 1.5 | `#0A0A0A` |
+| Table body | Regular | 14–15 pt | 0 | `#0A0A0A` |
+| Key number / metric | Bold | 56–64 pt | −2 | `#0A0A0A` |
+| Caption / source note | Regular | 12 pt | 0 | `#8A8A8A` |
+
+Poppins is geometric and runs wider than Space Grotesk at the same point size,
+so titles that previously fit on one line may wrap. Tighten tracking before
+reducing the size, and never drop a title below 40 pt — rewrite it shorter
+instead.
+
+**One exception, and it matters.** Poppins has no monospace cut and no tabular
+figures, so a column of currency values set in it will not align on the decimal.
+Keep a monospace for exactly two things:
+
+- the Python snippet in section D1,
+- the aligned figure columns in the worked example (section B) and the yield
+  block (section E).
+
+Use **Roboto Mono** at the same colour and one step smaller. If you would rather
+have no exception at all, set those figures in Poppins Medium and right-align
+the numeric column — do not left-align proportional figures and hope.
+
+### Colour: unchanged
+
+`#F5F5F4` canvas · `#FFFFFF` cards with `#E5E5E5` 1 px border · `#0A0A0A` ink ·
+`#525252` secondary · `#8A8A8A` muted · `#15803D` on `#DCFCE7` for the pass /
+approved badge only. Green is reserved for things that passed a test — the IAAO
+median ratio, the conformal coverage. Do not use it decoratively, and do not
+introduce a second accent. Overpricing verdicts are set in ink, not red; the
+number carries the alarm on its own.
+
+### Imagery
+
+Two existing images have to go, because the false claims are drawn into the
+artwork and cannot be fixed by editing a caption:
+
+- the two-column price comparison whose right side reads **"registered sales
+  deed transaction data"** — there are no registered deeds (section A),
+- the **map of Maharashtra** with five highlighted urban nodes — the engine is
+  pan-India now.
+
+Replace them, in the deck's existing treatment: black line and wireframe work on
+`#F5F5F4`, Swiss, high contrast, no gradients, no stock photography of houses or
+handshakes, no faces.
+
+- In place of the comparison image: the **negotiation range bar** from section
+  B, drawn to scale, five points marked, asking price sitting outside the range
+  on the high side. This is the deck's centrepiece — give it a full slide and
+  draw it with native shapes rather than generating it, so the figures stay
+  editable and sharp.
+- In place of the Maharashtra map: an **India** outline in the same geometric
+  line style, 60 city nodes sized by listing count, with the 21 priced states
+  distinguished from the 15 that have geography only. If the per-city counts are
+  not to hand, mark the nodes uniformly rather than implying a distribution you
+  have not checked.
+
+Any image you regenerate: no text inside the artwork. Every number and label
+belongs in a Slides text box in Poppins, where it can be corrected without a
+re-render.
+
+### Sweep at the end
+
+Before reporting, check the deck for: text boxes still in the old fonts, titles
+that now wrap to three lines, numbers whose decimal points no longer line up,
+tables whose cells kept their old font, and the speaker notes.
 
 ---
 
@@ -255,3 +342,7 @@ After editing, report back with:
 2. The final slide order with one-line descriptions.
 3. Any `[TK]` placeholders you left, and what number each needs.
 4. Confirmation that the demo video slide is untouched.
+5. Confirmation that every text box, table cell, chart label and speaker note is
+   in Poppins, naming anything you deliberately left in a monospace and why.
+6. Which images you replaced, which you reused, and any title you had to rewrite
+   shorter because Poppins made it wrap.

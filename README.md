@@ -1,9 +1,20 @@
+---
+title: A.T.L.A.S. Property Valuation Engine
+emoji: 🏙️
+colorFrom: gray
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Eight agents price a property. The spread is the range.
+---
+
 # A.T.L.A.S. — Automated Transaction & Land Appraisal System
 ### Institutional Automated Valuation Model (AVM) & Mortgage Underwriting Risk Engine
 **Developed for the E-Cell IIT Bombay — Housing Finance Challenge 2026**
 
 [![E-Cell IIT Bombay](https://img.shields.io/badge/Competition-E--Cell%20IIT%20Bombay%20Housing%20Finance-orange?style=for-the-badge&logo=iit&logoColor=white)](https://ecell.in)
-[![Live Demo](https://img.shields.io/badge/Live%20Deployment-Vercel%20Production-black?style=for-the-badge&logo=vercel&logoColor=white)](https://atlas-atharvchaskar.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Deployment-Hugging%20Face%20Spaces-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/Atharvchaskar008/ATLAS)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 19](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -19,9 +30,17 @@
 
 ## 🌐 Live Production Deployment
 
-* **Web Application:** [https://atlas-atharvchaskar.vercel.app/](https://atlas-atharvchaskar.vercel.app/)
-* **Platform:** Vercel Global Edge & Serverless Python Runtime
-* **Cold-Start Performance:** Optimized from 20.4s to **0.21s** via pre-compiled spatial tree cache (`engine_cache.pkl`)
+* **Web Application:** [https://huggingface.co/spaces/Atharvchaskar008/ATLAS](https://huggingface.co/spaces/Atharvchaskar008/ATLAS)
+* **Platform:** Hugging Face Spaces — Docker SDK, 2 vCPU / 16 GB
+* **Why a container, not serverless:** the dependency set installs to roughly
+  1.1 GB (torch ~520 MB, catboost ~345 MB) and the loaded ensemble plus the
+  comparable index need 1.2–1.8 GB resident. That exceeds Vercel's 250 MB
+  function cap by an order of magnitude, so the engine is shipped as the
+  container defined in [`Dockerfile`](Dockerfile). An earlier Vercel
+  deployment served the frontend only.
+* **Warm latency:** 150–250 ms. The model artifact is loaded at startup
+  (`ATLAS_WARM_ON_START=1`) rather than on the first request, which would
+  otherwise pay ~15 s of artifact loading.
 
 ---
 
@@ -205,7 +224,8 @@ ATLAS/
 │   │   └── App.tsx                  # Root application controller
 │   ├── package.json                 # Frontend dependencies (React 19, Lucide, Tailwind)
 │   └── vite.config.ts               # Vite bundler configuration & proxy routes
-├── vercel.json                      # Vercel deployment routing & serverless build config
+├── Dockerfile                       # Container image — the deployed artifact
+├── vercel.json                      # Legacy: static frontend only, no Python runtime
 ├── requirements.txt                 # Root Python requirements for Vercel builds
 ├── package.json                     # Root npm script wrapper
 └── README.md                        # Technical documentation & competition dossier

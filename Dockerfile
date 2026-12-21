@@ -28,7 +28,9 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8000 \
+    # 7860 is what Hugging Face Spaces probes by default. Render overrides
+    # this to 8000 via render.yaml; any other host can set PORT freely.
+    PORT=7860 \
     # Warm the model at startup rather than on the first user request, which
     # would otherwise pay ~15 s of artifact loading. Set to 0 where the host
     # times out a slow startup hook.
@@ -57,17 +59,24 @@ COPY data/processed/comps_slim.csv ./data/processed/comps_slim.csv
 
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
+# Hugging Face Spaces runs the container as uid 1000, not root. Every module
+# above creates its cache directory at import time (gazetteer.py:45-47,
+# evidence.py:53-54), so a /app owned by root makes the app die on the first
+# import rather than at boot, with a PermissionError that reads like a code bug.
+RUN useradd -m -u 1000 atlas && chown -R atlas:atlas /app
+USER atlas
+
 WORKDIR /app/backend
 
-EXPOSE 8000
+EXPOSE 7860
 
 # Fail the container's health check if the model artifact never loaded,
 # instead of serving 503s that look like a working deployment.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
-    CMD curl -fsS "http://localhost:${PORT:-8000}/api/health" \
+    CMD curl -fsS "http://localhost:${PORT:-7860}/api/health" \
         | grep -q '"model_artifact": *true' || exit 1
 
 # atlas.serve.app, not main:app. main.py is the previous build, which trained
 # on synthetically generated rows; serving it would ship the generator this
 # project removed.
-CMD ["sh", "-c", "python -m uvicorn atlas.serve.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "python -m uvicorn atlas.serve.app:app --host 0.0.0.0 --port ${PORT:-7860}"]

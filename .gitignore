@@ -72,3 +72,5 @@ docs/
 # ...except the slim comparable index, which the deployed engine needs and
 # which is small enough to version (5.7 MB vs 21 MB for the full corpus).
 !/data/processed/comps_slim.csv
+.vercel
+.env*
