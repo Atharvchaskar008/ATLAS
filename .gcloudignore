@@ -1,0 +1,25 @@
+# gcloud builds submit falls back to .gitignore when this file is absent, and
+# its negation handling drops data/processed/comps_slim.csv — which the image
+# COPYs, so the build fails at that step. This file exists to keep it.
+.git
+.github
+node_modules
+frontend/node_modules
+frontend/dist
+**/__pycache__
+*.pyc
+.venv
+venv
+data/raw
+data/processed/corpus.csv
+data/processed/corpus_geo.csv
+data/processed/osm_cache
+data/processed/geonames
+data/processed/acquisition
+.playwright-mcp
+submission
+deck
+*.md
+.env
+.env.*
+.vercel

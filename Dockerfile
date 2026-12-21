@@ -46,7 +46,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # the previous engine's dependencies and has no lightgbm, catboost, torch,
 # shap or pandas, so the image would build and then fail at import.
 COPY requirements.txt ./
+# CPU-only torch first. The default index resolves torch to its CUDA build and
+# drags in ~3 GB of nvidia-* wheels, which no container host without a GPU can
+# use — it only inflates the image and the cold start. Installing the CPU wheel
+# first satisfies requirements.txt's torch>=2.2.0, so the line below is a no-op
+# for torch rather than a second download.
 RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ ./backend/
