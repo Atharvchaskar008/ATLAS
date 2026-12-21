@@ -275,6 +275,185 @@ def registry() -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------
+# Commercial and land valuation
+# --------------------------------------------------------------------------
+
+class CommercialInput(BaseModel):
+    """
+    A commercial or land asset.
+
+    Rent is optional but decisive: without it the income approach abstains,
+    and for a let commercial asset that is the approach that matters. The
+    engine will not substitute a residential model, because a shop is not a
+    flat priced differently — it is a claim on an income stream.
+    """
+
+    asset_class: str = Field(
+        default="commercial_office",
+        description=(
+            "commercial_office | commercial_retail | commercial_warehouse | "
+            "commercial_plot | residential_plot | agricultural_land | industrial"
+        ),
+    )
+    city: str = ""
+    state: str = ""
+    locality: str = ""
+    is_prime: bool = Field(
+        default=False, description="prime micro-market within the city"
+    )
+
+    # income approach
+    area_sqft: float = Field(default=0.0, ge=0, le=5_000_000)
+    monthly_rent_inr: float | None = Field(default=None, ge=0)
+    monthly_rent_per_sqft: float | None = Field(default=None, ge=0)
+    occupancy_pct: float = Field(default=95.0, ge=0, le=100)
+    opex_ratio_pct: float | None = Field(default=None, ge=0, le=90)
+    cap_rate_pct: float | None = Field(default=None, gt=0, le=30)
+    lease_years_remaining: float | None = Field(default=None, ge=0, le=99)
+    tenant_quality: str = Field(
+        default="standard", description="institutional | standard | weak"
+    )
+
+    # cost approach
+    land_area_sqft: float | None = Field(default=None, ge=0, le=50_000_000)
+    land_rate_per_sqft: float | None = Field(default=None, ge=0)
+    built_up_sqft: float | None = Field(default=None, ge=0, le=5_000_000)
+    construction_quality: str = Field(default="standard")
+    age_years: float | None = Field(default=None, ge=0, le=150)
+
+    # residual method, for development sites
+    far: float | None = Field(
+        default=None, ge=0, le=20, description="permitted floor area ratio"
+    )
+    achievable_sale_rate_per_sqft: float | None = Field(default=None, ge=0)
+    developer_margin_pct: float = Field(default=20.0, ge=0, le=60)
+
+    # verdict
+    asking_price_inr: float | None = Field(default=None, ge=0)
+
+
+@router.post("/valuation/commercial")
+def value_commercial(payload: CommercialInput) -> dict[str, Any]:
+    """
+    Value a commercial or land asset using the three approaches to value.
+
+    A hedonic model trained on flats is not applied here. Commercial property
+    is valued on its income, land on comparable rates and residual analysis —
+    which is both correct practice and the only honest option, since the
+    corpus holds no commercial or land transactions at all.
+    """
+    from ..valuation.approaches import (
+        AssetClass, ApproachType, LAND_CLASSES,
+        cost_approach, implied_cap_rate_check, income_approach,
+        reconcile_approaches, residual_land_value,
+    )
+
+    try:
+        asset = AssetClass(payload.asset_class)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail=f"unknown asset_class. Valid: {[a.value for a in AssetClass]}",
+        )
+
+    results = []
+
+    results.append(income_approach(
+        asset=asset, city=payload.city, area_sqft=payload.area_sqft or 1.0,
+        monthly_rent_inr=payload.monthly_rent_inr,
+        monthly_rent_per_sqft=payload.monthly_rent_per_sqft,
+        occupancy_pct=payload.occupancy_pct,
+        opex_ratio_pct=payload.opex_ratio_pct,
+        cap_rate_pct=payload.cap_rate_pct,
+        is_prime=payload.is_prime,
+        lease_years_remaining=payload.lease_years_remaining,
+        tenant_quality=payload.tenant_quality,
+    ))
+
+    if payload.far and payload.achievable_sale_rate_per_sqft and payload.land_area_sqft:
+        results.append(residual_land_value(
+            land_area_sqft=payload.land_area_sqft, far=payload.far,
+            achievable_sale_rate_per_sqft=payload.achievable_sale_rate_per_sqft,
+            construction_quality=payload.construction_quality,
+            developer_margin_pct=payload.developer_margin_pct,
+        ))
+    else:
+        results.append(cost_approach(
+            asset=asset,
+            land_area_sqft=payload.land_area_sqft,
+            land_rate_per_sqft=payload.land_rate_per_sqft,
+            built_up_sqft=payload.built_up_sqft,
+            construction_quality=payload.construction_quality,
+            age_years=payload.age_years,
+        ))
+
+    out: dict[str, Any] = reconcile_approaches(asset, results)
+
+    if payload.asking_price_inr and payload.monthly_rent_inr:
+        out["yield_test"] = implied_cap_rate_check(
+            asset=asset, city=payload.city,
+            asking_price_inr=payload.asking_price_inr,
+            monthly_rent_inr=payload.monthly_rent_inr,
+            occupancy_pct=payload.occupancy_pct,
+            opex_ratio_pct=payload.opex_ratio_pct or 20.0,
+            is_prime=payload.is_prime,
+        )
+
+    if payload.asking_price_inr and out.get("value_inr"):
+        dev = payload.asking_price_inr / out["value_inr"] - 1.0
+        out["asking_price_assessment"] = {
+            "asking_inr": round(payload.asking_price_inr, 0),
+            "assessed_inr": out["value_inr"],
+            "deviation_pct": round(dev * 100, 2),
+            "label": (
+                "significantly_overpriced" if dev > 0.20 else
+                "overpriced" if dev > 0.07 else
+                "fairly_priced" if dev > -0.07 else
+                "underpriced" if dev > -0.20 else
+                "significantly_underpriced"
+            ),
+        }
+
+    out["coverage_note"] = (
+        "The training corpus holds no commercial or land transactions, so no "
+        "statistical model is applied to this asset. These are the standard "
+        "appraisal approaches computed from the inputs supplied, with every "
+        "assumption and source listed. That is a deliberate choice: running a "
+        "flat-trained hedonic model over a shop would produce a confident "
+        "number with no basis."
+    )
+    return out
+
+
+@router.get("/valuation/commercial/parameters")
+def commercial_parameters() -> dict[str, Any]:
+    """Published cap-rate bands and construction costs, with their provenance."""
+    from ..valuation.approaches import (
+        APPROACH_APPLICABILITY, CAP_RATE_SOURCE, CAP_RATE_VINTAGE, CAP_RATES,
+        CONSTRUCTION_COST_PER_SQFT, CONSTRUCTION_COST_SOURCE,
+        BUILDING_ECONOMIC_LIFE_YEARS,
+    )
+    return {
+        "cap_rates": {
+            a.value: {k: list(v) for k, v in bands.items()}
+            for a, bands in CAP_RATES.items()
+        },
+        "cap_rate_source": CAP_RATE_SOURCE,
+        "cap_rate_vintage": CAP_RATE_VINTAGE,
+        "construction_cost_per_sqft": {
+            k: list(v) for k, v in CONSTRUCTION_COST_PER_SQFT.items()
+        },
+        "construction_cost_source": CONSTRUCTION_COST_SOURCE,
+        "building_economic_life_years": BUILDING_ECONOMIC_LIFE_YEARS,
+        "approach_applicability": {
+            a.value: {k.value: w for k, w in m.items()}
+            for a, m in APPROACH_APPLICABILITY.items()
+        },
+        "standard": "RICS Red Book / IVS 105",
+    }
+
+
+# --------------------------------------------------------------------------
 # Market
 # --------------------------------------------------------------------------
 
