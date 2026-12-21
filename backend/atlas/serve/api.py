@@ -252,6 +252,19 @@ def geocoding() -> dict[str, Any]:
 # Meta
 # --------------------------------------------------------------------------
 
+@router.post("/warmup")
+def warmup() -> dict[str, Any]:
+    """
+    Preload the model, gazetteer, POI index and explainer.
+
+    Called at application startup. Without it the first real request pays a
+    ~29 second cold start that the user sees.
+    """
+    if not _service.ready:
+        raise HTTPException(status_code=503, detail="Model artifact not built")
+    return {"warmed": True, "stage_ms": _service.warmup()}
+
+
 @router.get("/health")
 def health() -> dict[str, Any]:
     card_exists = (ARTIFACT_DIR / "model_card.json").exists()

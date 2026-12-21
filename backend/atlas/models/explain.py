@@ -91,6 +91,18 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "Urban position": (
         "dist_city_centre_km", "geo_usable",
     ),
+    # The spatial price field is usually the single largest driver, so it
+    # needs its own heading. Without this it fell into "Other", which then
+    # dominated the waterfall at +80% and told the reader nothing.
+    "Nearby market evidence": (
+        "spatial_price_idw", "spatial_price_knn", "spatial_dispersion",
+        "spatial_support", "spatial_nn_dist_km", "spatial_nn_count",
+    ),
+    "Neighbourhood facilities": (
+        "dist_hotel_km", "access_hotel", "dist_temple_km", "access_temple",
+        "n_hotel_500m", "n_hotel_1500m", "n_hotel_3000m",
+        "n_temple_500m", "n_temple_1500m", "n_temple_3000m",
+    ),
 }
 
 _FEATURE_TO_GROUP: dict[str, str] = {
@@ -102,6 +114,7 @@ def group_of(feature: str) -> str:
     if feature in _FEATURE_TO_GROUP:
         return _FEATURE_TO_GROUP[feature]
     for prefix, group in (
+        ("spatial_", "Nearby market evidence"),
         ("dist_", "Neighbourhood facilities"),
         ("access_", "Neighbourhood facilities"),
         ("n_", "Neighbourhood facilities"),

@@ -120,10 +120,21 @@ def assign_confidence(
         score = min(score, 1)
         reasons.append("location could not be resolved")
 
-    if relative_width > 0.80:
+    # Thresholds calibrated against the OBSERVED width distribution on the
+    # held-out set, where the median interval spans ~160% of the estimate.
+    # The first version used 0.45/0.80, numbers chosen before that
+    # distribution was known; against reality they graded almost every
+    # valuation "low" and the tier stopped carrying information. These cut
+    # roughly at the upper quartile and the upper decile instead, so the
+    # signal means "unusually uncertain for this engine" rather than
+    # "uncertain in the abstract".
+    if relative_width > 2.60:
         score = min(score, 1)
-        reasons.append(f"interval spans {relative_width:.0%} of the estimate")
-    elif relative_width > 0.45:
+        reasons.append(
+            f"interval spans {relative_width:.0%} of the estimate — "
+            "unusually wide even for this engine"
+        )
+    elif relative_width > 1.80:
         score = min(score, 2)
         reasons.append(f"interval spans {relative_width:.0%} of the estimate")
 
@@ -232,6 +243,45 @@ class ValuationService:
     @property
     def ready(self) -> bool:
         return self.path.exists()
+
+    def warmup(self) -> dict[str, Any]:
+        """
+        Force every lazy component to load, before the first user request.
+
+        Without this the first call paid 29 SECONDS while it deserialised the
+        model, built the POI index, read the gazetteer and constructed the
+        SHAP explainer; later calls ran in ~160 ms. Serverless platforms make
+        that cold start user-visible, so the API calls this at startup and
+        reports what it cost.
+        """
+        t0 = time.perf_counter()
+        stages: dict[str, float] = {}
+
+        mark = time.perf_counter()
+        _ = self.bundle
+        stages["model_artifact"] = round((time.perf_counter() - mark) * 1000, 1)
+
+        mark = time.perf_counter()
+        self._ensure_geo()
+        stages["gazetteer_and_poi"] = round((time.perf_counter() - mark) * 1000, 1)
+
+        mark = time.perf_counter()
+        try:
+            # Build the TreeExplainer AND run one prediction through it: the
+            # first SHAP call does lazy setup of its own.
+            probe = ValuationRequest(
+                locality="warmup", city="Mumbai", state="Maharashtra",
+                bedrooms=2, area_sqft=800,
+            )
+            self.value(probe, explain=True)
+        except Exception as exc:                        # noqa: BLE001
+            stages["explainer_error"] = str(exc)[:160]
+        stages["explainer_and_first_call"] = round(
+            (time.perf_counter() - mark) * 1000, 1
+        )
+
+        stages["total_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        return stages
 
     def _ensure_geo(self) -> None:
         if self._gazetteer is not None:
