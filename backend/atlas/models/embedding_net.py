@@ -57,6 +57,10 @@ except Exception:                                       # noqa: BLE001
 
 QUANTILES: tuple[float, ...] = (0.05, 0.50, 0.95)
 
+#: Standardised inputs are clipped to +/- this many sigma before they
+#: reach the network. See `_encode` for why this is not optional.
+CLAMP_SIGMA: float = 5.0
+
 
 def embedding_dim(cardinality: int) -> int:
     """
@@ -170,6 +174,7 @@ class EmbeddingNetRegressor:
         self.cat_cols_: list[str] = []
         self.num_cols_: list[str] = []
         self.cat_maps_: dict[str, dict[str, int]] = {}
+        self.dead_cols_: list[str] = []
         self.num_median_: dict[str, float] = {}
         self.num_scale_: dict[str, tuple[float, float]] = {}
         self.history_: list[dict[str, float]] = []
@@ -192,9 +197,22 @@ class EmbeddingNetRegressor:
 
         self.num_median_ = {}
         self.num_scale_ = {}
-        for c in self.num_cols_:
+        self.dead_cols_ = []
+        for c in list(self.num_cols_):
             s = pd.to_numeric(X[c], errors="coerce")
-            med = float(s.median()) if s.notna().any() else 0.0
+            if not s.notna().any() or float(s.std(ddof=0) or 0.0) <= 1e-12:
+                # Constant or entirely-missing in training. Such a column
+                # carries no information and is a pure extrapolation hazard:
+                # the network only ever saw one value, so any other value at
+                # inference is unbounded distance from anything it learned.
+                # `age_years` was exactly this — absent from every source in
+                # the corpus — and a request supplying age_years=12 drove the
+                # network's output to a log-rate of 47, i.e. Rs 10 trillion
+                # per sqft, which the stack then blended in.
+                self.dead_cols_.append(c)
+                self.num_cols_.remove(c)
+                continue
+            med = float(s.median())
             self.num_median_[c] = med
             filled = s.fillna(med)
             mu = float(filled.mean())
@@ -219,6 +237,12 @@ class EmbeddingNetRegressor:
         # Guard against inf leaking in from a ratio feature with a zero
         # denominator that survived upstream cleaning.
         x_num = np.nan_to_num(x_num, nan=0.0, posinf=0.0, neginf=0.0)
+        # Clamp to the standardised range the network actually trained on.
+        # Trees tolerate out-of-range inputs because a split simply sends the
+        # value one way; a network with unbounded activations does not, and
+        # extrapolates without limit. Clipping converts a catastrophic
+        # extrapolation into a merely saturated one.
+        x_num = np.clip(x_num, -CLAMP_SIGMA, CLAMP_SIGMA)
         return x_cat, x_num
 
     # -- fit -------------------------------------------------------------
@@ -381,6 +405,8 @@ class EmbeddingNetRegressor:
                 for c in self.cat_cols_
             },
             "n_numeric": len(self.num_cols_),
+            "dropped_constant_features": list(self.dead_cols_),
+            "input_clamp_sigma": CLAMP_SIGMA,
             "hidden": list(self.cfg.hidden),
             "epochs_run": len(self.history_),
             "best_monitor": (

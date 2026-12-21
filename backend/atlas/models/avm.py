@@ -72,6 +72,12 @@ from .embedding_net import (
 
 QUANTILES: tuple[float, float, float] = (0.05, 0.50, 0.95)
 
+#: Plausible bounds on log(price per sqft). exp(6.2) is about Rs 500/sqft
+#: and exp(12.2) about Rs 2 lakh/sqft, which brackets every real Indian
+#: residential rate with room to spare. Used only to detect a broken
+#: ensemble member, never to clip a legitimate prediction.
+LOG_RATE_BOUNDS: tuple[float, float] = (6.2, 12.2)
+
 
 # --------------------------------------------------------------------------
 # Hyperparameters
@@ -436,11 +442,27 @@ class ATLASValuationModel:
         if not preds:
             raise RuntimeError("model not fitted")
 
+        P = np.column_stack(preds)
         W = np.asarray(weights, dtype=float)
-        if W.sum() <= 1e-9:
-            W = np.full(len(preds), 1.0 / len(preds))
-        W = W / W.sum()
-        return np.average(np.column_stack(preds), axis=1, weights=W)
+
+        # Defence in depth: exclude any member whose prediction is outside a
+        # plausible log-rate band before blending. A single broken member can
+        # otherwise drag the whole stack — an unclamped neural net once
+        # returned a log-rate of 47 (Rs 10 trillion per sqft) on an
+        # out-of-distribution input, and its 0.29 stack weight was enough to
+        # push a Rs 2 crore flat to Rs 971 billion. Members are fixed at train
+        # time; this guard exists so that a future one failing the same way
+        # degrades the answer instead of destroying it.
+        sane = (P >= LOG_RATE_BOUNDS[0]) & (P <= LOG_RATE_BOUNDS[1])
+        Wm = np.where(sane, W[None, :], 0.0)
+        rowsum = Wm.sum(axis=1, keepdims=True)
+        # If every member is implausible, fall back to the median so the
+        # caller still gets a number rather than a NaN.
+        fallback = np.median(P, axis=1)
+        Wm = np.where(rowsum > 1e-9, Wm / np.where(rowsum > 1e-9, rowsum, 1.0),
+                      0.0)
+        blended = (P * Wm).sum(axis=1)
+        return np.where(rowsum.ravel() > 1e-9, blended, fallback)
 
     def predict_quantiles(self, X: pd.DataFrame) -> dict[float, np.ndarray]:
         if not self.quantile_models_:
