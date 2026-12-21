@@ -225,6 +225,7 @@ class ValuationService:
         self._poi_index: Any = None
         self._corpus: pd.DataFrame | None = None
         self._explainer: Any = None
+        self._national: Any = None
 
     # -- lazy loading ----------------------------------------------------
 
@@ -315,11 +316,48 @@ class ValuationService:
                 "lat": float(res.lat), "lng": float(res.lng),
                 "precision": res.precision, "method": res.method,
                 "matched_name": res.matched_name,
+                "coverage": "corpus_gazetteer",
             }
+
+        # National fallback. The corpus gazetteer only knows localities the
+        # corpus contains, which is 60 cities. The GeoNames index covers every
+        # populated place in India, so anywhere outside those cities resolves
+        # here instead of failing. This is what makes the engine answerable
+        # nationally rather than only where it holds price data.
+        nat = self._national_resolve(req)
+        if nat is not None:
+            return nat
+
         return {
             "lat": None, "lng": None,
             "precision": GeoPrecision.UNKNOWN.value,
             "method": "unresolved",
+            "coverage": "none",
+        }
+
+    def _national_resolve(self, req: ValuationRequest) -> dict[str, Any] | None:
+        try:
+            if self._national is None:
+                from ..data.national import NationalGazetteer
+                self._national = NationalGazetteer()
+            m = self._national.resolve(
+                req.locality or req.city,
+                state=req.state or None,
+                city=req.city or None,
+            )
+        except Exception:                               # noqa: BLE001
+            return None
+        if m is None:
+            return None
+        return {
+            "lat": m.lat, "lng": m.lng,
+            "precision": m.precision,
+            "method": f"national:{m.method}",
+            "matched_name": m.name,
+            "matched_state": m.state,
+            "match_score": m.score,
+            "alternatives_rejected": m.alternatives,
+            "coverage": "national_gazetteer",
         }
 
     def _geo_features(self, lat: float | None, lng: float | None,
