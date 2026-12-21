@@ -68,7 +68,19 @@ class ValuationInput(BaseModel):
     amenity_count: float | None = Field(default=None, ge=0, le=50)
 
     def to_request(self) -> ValuationRequest:
-        return ValuationRequest(**self.model_dump())
+        """
+        Build the service request, ignoring fields this model adds beyond it.
+
+        Filtered rather than splatted because subclasses legitimately carry
+        extra fields — AgenticInput adds a quoted price and a comparable
+        limit — and a bare **model_dump() turns that into a TypeError at
+        request time rather than a type error at import time.
+        """
+        import dataclasses
+        allowed = {f.name for f in dataclasses.fields(ValuationRequest)}
+        return ValuationRequest(
+            **{k: v for k, v in self.model_dump().items() if k in allowed}
+        )
 
 
 # --------------------------------------------------------------------------
