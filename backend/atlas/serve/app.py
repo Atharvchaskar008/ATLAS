@@ -122,6 +122,17 @@ def index() -> dict[str, Any]:
     }
 
 
+# The container COPYs the built frontend to /app/frontend/dist, but nothing
+# served it, so the deployed root returned 404 while every /api route worked.
+# Mounted last, after the routers, so "/" never shadows an API path. Absent in
+# a local checkout without a build, in which case the API serves alone.
+_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+if _DIST.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(_DIST), html=True), name="frontend")
+
+
 @app.exception_handler(Exception)
 async def unhandled(request, exc: Exception) -> JSONResponse:   # noqa: ANN001
     return JSONResponse(
